@@ -39,3 +39,26 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/src/generated/prisma
+
+# Environment template
+!.env.example
+
+# Private health data
+/uploads/
+/private/
+/storage/
+/backups/
+/public/uploads/
+
+# Database backups
+*.sql
+*.sqlite
+*.sqlite3
+*.db
+
+# Security
+*.key
+*.pfx
+*.p12
