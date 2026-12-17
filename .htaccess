@@ -1,0 +1,2 @@
+# Next.js serves HealthTrack on port 3000. Apache must deny direct access to the checkout.
+Require all denied

@@ -8,9 +8,9 @@ The platform is designed to operate independently without relying on paid AI API
 
 ## Project Status
 
-**Currently under development — Initial Environment Setup**
+**Under development — accounts, profiles, reports, calculations and food catalog**
 
-The initial Next.js project and local MariaDB database have been created. Core application modules, database models, authentication, nutrition calculations, and dashboard functionality are planned for implementation.
+See the [implementation checklist](docs/IMPLEMENTATION-STATUS.md) for verified workflows and the remaining work.
 
 ## Project Objectives
 
@@ -18,7 +18,6 @@ The initial Next.js project and local MariaDB database have been created. Core a
 - Generate diet plans based on individual health profiles and fitness goals.
 - Track daily food consumption and nutritional intake.
 - Monitor medical reports and health indicators.
-- Support affordable and budget-friendly meal planning.
 - Provide secure, independent accounts for multiple users.
 - Deliver a professional and responsive user experience.
 - Operate without paid AI API dependencies.
@@ -46,7 +45,6 @@ The initial Next.js project and local MariaDB database have been created. Core a
 - Medical conditions
 - Food allergies
 - Dietary preferences
-- Daily food budget
 - Sleep and water intake
 
 ### 3. Body & Fitness Calculations
@@ -104,7 +102,6 @@ The engine will include:
 - Fitness goal management
 - Food matching algorithms
 - Diet optimization algorithms
-- Budget-based food selection
 - Meal planning engine
 - Food replacement engine
 - Nutrition tracking engine
@@ -119,7 +116,6 @@ Nutrition calculations will use structured food composition data and validated n
 - Breakfast, lunch, dinner, and snacks
 - Pre-workout and post-workout meals
 - Gym-day and rest-day meal plans
-- Budget-friendly food alternatives
 - Personalized food quantities
 - Meal timing recommendations
 - Diet plan editing and regeneration
@@ -196,8 +192,6 @@ Additional nutrient tracking will depend on the availability and reliability of 
 - Raw and cooked food variants
 - Custom recipes
 - Ingredient-based nutrition calculations
-- Food price management
-- Budget-friendly alternatives
 
 ### 12. Additional Features
 
@@ -258,7 +252,7 @@ MySQL / MariaDB Database
 | Node.js | v24.20.0 |
 | NPM | 11.19.0 |
 | Git | 2.56.1 |
-| Database Server | MariaDB 10.4.32 (XAMPP) |
+| Database Server | Dedicated MariaDB 11.4 LTS on 127.0.0.1:3307 |
 | Database Name | healthtrack_db |
 | Development Server | localhost:3000 |
 
@@ -269,37 +263,30 @@ MySQL / MariaDB Database
 - Node.js
 - NPM
 - Git
-- MySQL or MariaDB
-- XAMPP for local database development
+- Supported MariaDB LTS and separate runtime and migration accounts
 
 ### Install Dependencies
 
 ```bash
-npm install
+npm ci
 ```
 
 ### Database Setup
 
-Create a local database:
+Use [.env.example](.env.example) to configure the dedicated database, a separate shadow schema and your authentication secret. See [deployment](docs/DEPLOYMENT.md) for the Windows service and permissions. Apply the current migration, generate the client and seed the reference definitions.
 
-```sql
-CREATE DATABASE IF NOT EXISTS healthtrack_db
-CHARACTER SET utf8mb4
-COLLATE utf8mb4_unicode_ci;
+```bash
+npx prisma migrate deploy
+npx prisma generate
+npx prisma db seed
 ```
 
-The planned Prisma database connection will use an environment variable:
-
-```env
-DATABASE_URL="mysql://USERNAME:PASSWORD@localhost:3306/healthtrack_db"
-```
-
-Database migrations and seed instructions will be added after the database schema is implemented.
+See [nutrition data sources](docs/NUTRITION-DATA-SOURCES.md) for the optional USDA catalog import. Use a separate verified email sender to enable password recovery. The [API notes](docs/API.md) describe the email settings and current routes.
 
 ### Start Development Server
 
 ```bash
-npm run dev
+npm run dev -- --hostname 127.0.0.1
 ```
 
 Open the application at:

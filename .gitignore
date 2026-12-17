@@ -12,6 +12,8 @@
 
 # testing
 /coverage
+/playwright-report/
+/test-results/
 
 # next.js
 /.next/
@@ -54,6 +56,7 @@ next-env.d.ts
 
 # Database backups
 *.sql
+!/prisma/migrations/**/*.sql
 *.sqlite
 *.sqlite3
 *.db
