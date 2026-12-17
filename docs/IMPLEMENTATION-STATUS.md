@@ -7,6 +7,7 @@
 - One-day and seven-day plans with ownership checks, portion adjustment, substitution, meal locks, duplication and meal/day regeneration.
 - Grocery lists containing food names, quantities, units, categories and purchased state only.
 - Authenticated plan PDF export without financial information.
+- Analytics links to four private 30-day PDF summaries for health progress, nutrition, verified laboratory results, and fitness and lifestyle.
 - Budget and food-pricing removal from active schema, application code, APIs, forms, exports, tests and UI.
 - Reviewed removal migration preserves historical migrations and removes only obsolete financial columns and table data.
 - Dedicated MariaDB 11.4 service is running automatically on `127.0.0.1:3307`; the removal migration is applied and Prisma reports the database schema up to date.
@@ -19,9 +20,21 @@
 
 ## Active backlog
 
+- Phase A page and validation pass: 17 protected pages share their outer layout styling. Profile and report inputs share date and optional text validation. The analytics checkpoint's synthetic browser run passed. The new batch still needs full browser verification.
+
+- Phase A continuation is tracked in [PHASE-A-REFACTORING-REPORT.md](PHASE-A-REFACTORING-REPORT.md). The prior browser run passed in 59 seconds. The current refactor narrows analytics projections and shares query date boundaries. Complete the module audit and verify the updated build before beginning any later phase.
+
+- Phase A refactor: `src/lib/database-options.mjs` centralizes MariaDB URL validation and adapter options for the app, seed, both import scripts, and Playwright. Each caller keeps its pool options, and Playwright still checks the dedicated test database before connecting. Two unit cases cover encoded credentials, the dedicated port, and invalid URLs. Diet generation and saved nutrition targets now share the food diary's time-zone date formatter instead of keeping separate copies.
+- Phase A remains open for the full source audit and further consolidation. Phase B still needs a reproducible authenticated navigation baseline before optimization, browser verification of loading states, and theme controls. No before-and-after performance measurements were collected for this checkpoint.
+- Phase A continuation: `src/components/form-error.tsx` replaces repeated alert markup in 11 form files across login, registration, password reset, profile, food catalog, food diary, recipes, diet planning, medical reports, settings, and workouts. `src/lib/private-response.ts` centralizes private response headers and PDF attachment handling for the account exports, account reports, diet-plan PDF, and medical file download. The PDF response test, all 21 Vitest tests, ESLint, production build and its TypeScript gate, and the tracked diff check passed. Next audit passes still need to cover repeated page structure, action validation, query projections, and chart composition.
+
 - Application redesign checkpoint. Protected pages share the `(workspace)` layout, desktop sidebar, mobile drawer and account menu. The dashboard fills the workspace and charts saved weight measurements. Analytics charts logged calories, protein, weight and sleep. Existing page authorization and Suspense boundaries remain in place. The synthetic account workflow checks dashboard overflow at five widths and captures dashboard, mobile navigation, profile, diet planner and analytics screenshots as those steps run.
-- Next redesign work includes consistent page headings and forms, theme controls, unread notification counts, remaining dashboard and analytics charts, browser loading checks and measured navigation performance.
+- Analytics now charts logged carbohydrates, fat, waist measurements, water, workout sessions, verified lab counts and BMI calculated using the current profile height. Historical height is unavailable. Lab counts measure recording activity. Analyte trends remain available on the Laboratory results page.
+- The reminders inbox shows read states and can mark all notifications read. Manual delivery claims each due occurrence inside the same transaction as notification creation, preventing repeat delivery from concurrent requests. Background scheduling and a shell unread count remain open.
+- Analytics shows latest saved calorie and macro targets on the intake charts and compares logged-day nutrient averages, including micronutrients, with current targets. The comparison table lists gaps from saved daily summaries.
+- Next redesign work includes consistent page headings and forms, theme controls, macronutrient distribution, graphical micronutrient and gap comparisons, planned versus consumed charts, browser loading checks and measured navigation performance.
 - Full admin CRUD, background reminders, medical planning, expanded PDFs, and the full audit remain open.
+- The synthetic Playwright workflow now passes end to end, including account deletion, anonymous PDF denial, and all four authenticated PDF responses. It took about 1.6 minutes. The screenshot outputs remain under `test-results`. This is workflow duration, not a navigation performance benchmark.
 
 - Expand the verified Pakistani food and homemade recipe catalog.
 - Add verified Pakistani datasets to the reusable importer; no source-backed Pakistani dataset is bundled until independently verified.
@@ -37,4 +50,4 @@ Budgets, food prices, costs, currencies, market sources, price locations, financ
 
 The dedicated database is verified on port 3307. XAMPP's MariaDB on port 3306 was not modified. Read-only integrity checks and Prisma schema validation pass after migration deployment.
 
-Latest verification: the dedicated service is automatic and listening on `127.0.0.1:3307`; Prisma reports all four migrations applied and the schema valid. Vitest passes 7 files and 16 tests, TypeScript and ESLint pass, and the production build completes. The configured Playwright account test is skipped when its test credentials are unavailable.
+Latest verification: Prisma reports all four migrations applied on port 3307, and the schema is valid. The production build and its TypeScript gate, ESLint, and all 18 Vitest tests pass. The synthetic Playwright workflow reached the notification read-state check and captured the five dashboard widths, mobile drawer, profile, diet planner, and analytics under `test-results`. End-to-end completion, browser loading states, and before-and-after performance measurements remain open.

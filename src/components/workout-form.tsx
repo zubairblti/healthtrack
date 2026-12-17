@@ -1,5 +1,7 @@
 "use client";
 
+import { FormError } from "@/components/form-error";
+
 import { useActionState } from "react";
 import { logWorkout } from "@/app/(workspace)/workout-history/actions";
 import { saveWorkoutPlan } from "@/app/(workspace)/workout-planner/actions";
@@ -44,7 +46,7 @@ export function WorkoutForm({ exercises, mode, plan }: {
       {plan ? <input name="notes" type="hidden" value="" /> : (
         <label className="grid gap-1 text-sm sm:col-span-2">Notes<textarea name="notes" maxLength={1500} className="auth-input" /></label>
       )}
-      {state.message && <p role="alert" className="text-sm text-red-800 sm:col-span-2">{state.message}</p>}
+      <FormError message={state.message} className="sm:col-span-2" />
       <div><button type="submit" disabled={pending} className="auth-button">
         {mode === "log" ? "Log workout" : plan ? "Add exercise" : "Save workout plan"}
       </button></div>

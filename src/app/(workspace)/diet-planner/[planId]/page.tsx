@@ -30,7 +30,7 @@ async function DietPlan({ params }: Pick<PageProps<"/diet-planner/[planId]">, "p
   })).map((nutrient) => [nutrient.code, nutrient]));
 
   return (
-    <main className="min-h-screen bg-[#f5f7fa] p-5 text-[#123d35] sm:p-10">
+    <main className="workspace-page">
       <div className="mx-auto grid max-w-4xl gap-5">
         <Link href="/diet-planner" className="w-fit text-sm underline underline-offset-4">Diet planner</Link>
         <header>

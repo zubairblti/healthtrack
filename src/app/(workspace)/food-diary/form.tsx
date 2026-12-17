@@ -1,5 +1,7 @@
 "use client";
 
+import { FormError } from "@/components/form-error";
+
 import { useActionState, useState } from "react";
 import { editQuantity, logConsumption, removeConsumption } from "./actions";
 
@@ -39,7 +41,7 @@ export function ConsumptionForm({ date, foods, recipes }: {
         </select>
       </label>
       <label className="grid gap-1 text-sm">Meal name (optional)<input name="meal" maxLength={80} className="auth-input" /></label>
-      {state.message && <p role="alert" className="text-sm text-red-800 sm:col-span-2">{state.message}</p>}
+      <FormError message={state.message} className="sm:col-span-2" />
       <div className="sm:col-span-2"><button type="submit" disabled={pending} className="auth-button">{pending ? "Logging…" : "Log consumption"}</button></div>
     </form>
   );
@@ -52,7 +54,7 @@ export function ConsumptionControls({ id, quantity, date }: { id: string; quanti
       <form action={change} className="flex flex-wrap items-end gap-2">
         <label className="grid gap-1 text-sm">Quantity<input name="quantity" defaultValue={quantity} type="number" min="0.0001" step="0.0001" className="auth-input w-28" required /></label>
         <button type="submit" className="auth-button" disabled={pending}>Save quantity</button>
-        {state.message && <p role="alert" className="text-sm text-red-800">{state.message}</p>}
+        <FormError message={state.message} />
       </form>
       <form action={removeConsumption.bind(null, id, date)}>
         <button type="submit" className="p-2 text-sm underline underline-offset-4">Remove entry</button>

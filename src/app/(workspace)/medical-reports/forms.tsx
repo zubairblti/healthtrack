@@ -1,5 +1,7 @@
 "use client";
 
+import { FormError } from "@/components/form-error";
+
 import { useActionState, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { reportCategories } from "@/lib/reports/input";
@@ -64,7 +66,7 @@ export function AddReportForm() {
         <input name="original" type="file" accept=".pdf,.jpg,.jpeg,.png" className="auth-input" />
         <span className="text-xs">PDF, JPEG or PNG, up to 5 MB.</span>
       </label>
-      {message && <p role="alert" className="text-sm text-red-800">{message}</p>}
+      <FormError message={message} />
       <button type="submit" disabled={pending} className="auth-button w-fit">{pending ? "Saving…" : "Save report"}</button>
     </form>
   );
@@ -79,7 +81,7 @@ export function ReportSettings({ reportId, initial }: { reportId: string; initia
         <summary className="cursor-pointer font-semibold">Edit report details</summary>
         <form action={edit} className="mt-4 grid gap-4">
           <ReportMetadata initial={initial} />
-          {editState.message && <p role="alert" className="text-sm text-red-800">{editState.message}</p>}
+          <FormError message={editState.message} />
           <button type="submit" disabled={editing} className="auth-button w-fit">Save details</button>
         </form>
       </details>
@@ -87,7 +89,7 @@ export function ReportSettings({ reportId, initial }: { reportId: string; initia
         <summary className="cursor-pointer font-semibold">Delete report</summary>
         <form action={remove} className="mt-4 grid gap-4">
           <label className="grid gap-1 text-sm">Type DELETE to confirm<input name="confirm" className="auth-input" required /></label>
-          {deleteState.message && <p role="alert" className="text-sm text-red-800">{deleteState.message}</p>}
+          <FormError message={deleteState.message} />
           <button type="submit" disabled={removing} className="auth-button w-fit">Delete report permanently</button>
         </form>
       </details>
@@ -130,7 +132,7 @@ export function LabResultForm({ reportId, definitions, resultId = null, initial 
           <input name="verified" type="checkbox" defaultChecked={initial.verified} />
           I checked this result against the original report.
         </label>
-        {state.message && <p role="alert" className="text-sm text-red-800 sm:col-span-2">{state.message}</p>}
+        <FormError message={state.message} className="sm:col-span-2" />
         <button type="submit" disabled={pending} className="auth-button w-fit">{resultId ? "Save result" : "Add result"}</button>
       </form>
       {resultId && (

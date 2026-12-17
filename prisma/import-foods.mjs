@@ -1,15 +1,11 @@
 import "dotenv/config";
 import { readFile } from "node:fs/promises";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
+import { databaseOptions } from "../src/lib/database-options.mjs";
 import { PrismaClient } from "../src/generated/prisma/client.ts";
 
 const inputPath = process.argv[2];
 if (!inputPath) throw new Error("Usage: node prisma/import-foods.mjs path/to/verified-foods.json");
-
-const url = new URL(process.env.DATABASE_URL ?? "");
-if (url.protocol !== "mysql:" || !url.username || !url.password || !url.pathname.slice(1)) {
-  throw new Error("Set DATABASE_URL to an authenticated MariaDB database before importing");
-}
 
 const document = JSON.parse(await readFile(inputPath, "utf8"));
 if (!document.source?.name || !document.source?.url || !Array.isArray(document.foods)) {
@@ -18,8 +14,7 @@ if (!document.source?.name || !document.source?.url || !Array.isArray(document.f
 
 const prisma = new PrismaClient({
   adapter: new PrismaMariaDb({
-    host: url.hostname, port: Number(url.port || 3306), user: decodeURIComponent(url.username),
-    password: decodeURIComponent(url.password), database: decodeURIComponent(url.pathname.slice(1)),
+    ...databaseOptions(process.env.DATABASE_URL),
     connectionLimit: 2, connectTimeout: 5000,
   }),
 });

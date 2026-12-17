@@ -1,5 +1,6 @@
 import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
+import { databaseOptions } from "../../src/lib/database-options.mjs";
 import { expect, test } from "@playwright/test";
 import { jsPDF } from "jspdf";
 import { hash } from "bcryptjs";
@@ -8,7 +9,7 @@ import { PrismaClient } from "../../src/generated/prisma/client";
 test.skip(process.env.HEALTHTRACK_E2E !== "1", "Requires an explicitly selected local test environment");
 
 test("manages a synthetic account, profile and private report", async ({ page, request }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(180_000);
   const providers = await page.request.get("/api/auth/providers");
   expect(providers.ok()).toBe(true);
   const url = new URL(process.env.DATABASE_URL ?? "");
@@ -16,13 +17,7 @@ test("manages a synthetic account, profile and private report", async ({ page, r
     throw new Error("The account smoke test requires the dedicated local HealthTrack DB");
   }
   const prisma = new PrismaClient({
-    adapter: new PrismaMariaDb({
-      host: url.hostname,
-      port: Number(url.port),
-      user: decodeURIComponent(url.username),
-      password: decodeURIComponent(url.password),
-      database: url.pathname.slice(1),
-    }),
+    adapter: new PrismaMariaDb(databaseOptions(url)),
   });
   const email = `smoke-${randomUUID()}@example.invalid`;
   const otherEmail = `smoke-${randomUUID()}@example.invalid`;
@@ -32,6 +27,7 @@ test("manages a synthetic account, profile and private report", async ({ page, r
     await page.goto("/dashboard");
     await expect(page).toHaveURL(/\/login$/);
     expect((await page.request.get("/api/account/export")).status()).toBe(401);
+    expect((await page.request.get("/api/account/reports/laboratory")).status()).toBe(401);
     await page.getByRole("link", { name: "Create an account" }).click();
     const registration = page.getByRole("form", { name: "Create account" });
     await registration.getByLabel("Full name").fill("Synthetic Account");
@@ -67,6 +63,20 @@ test("manages a synthetic account, profile and private report", async ({ page, r
     await page.screenshot({ path: test.info().outputPath("mobile-sidebar.png") });
     await page.keyboard.press("Escape");
     await page.setViewportSize({ width: 1440, height: 900 });
+
+    const reminder = await prisma.reminder.create({ data: {
+      userId: user.id, kind: "custom", title: "Synthetic due reminder",
+      timeZone: "UTC", nextDueAt: new Date(Date.now() - 60_000),
+    } });
+    await page.goto("/reminders");
+    const notifications = page.locator("#notifications");
+    await notifications.getByRole("button", { name: "Deliver due reminders" }).click();
+    await expect(notifications.getByText(/Synthetic due reminder.*Unread/)).toBeVisible();
+    await notifications.getByRole("button", { name: "Deliver due reminders" }).click();
+    await expect.poll(() => prisma.notification.count({ where: { reminderId: reminder.id } })).toBe(1);
+    await notifications.getByRole("button", { name: "Mark all as read" }).click();
+    await expect(notifications.getByText(/Synthetic due reminder.*Read/)).toBeVisible();
+    await page.goto("/dashboard");
 
     await navigation.getByRole("link", { name: "My health profile" }).click();
     await expect(page.getByLabel("Date of birth")).toBeVisible();
@@ -140,6 +150,12 @@ test("manages a synthetic account, profile and private report", async ({ page, r
     await page.screenshot({ path: test.info().outputPath("diet-planner-desktop.png") });
     await page.goto("/analytics");
     await expect(page.getByRole("heading", { name: "Health analytics" })).toBeVisible();
+    for (const kind of ["progress", "nutrition", "laboratory", "lifestyle"]) {
+      const pdf = await page.request.get(`/api/account/reports/${kind}`);
+      expect(pdf.status()).toBe(200);
+      expect(pdf.headers()["cache-control"]).toBe("private, no-store");
+      expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
+    }
     await page.screenshot({ path: test.info().outputPath("analytics-desktop.png") });
     await page.goto("/diet-planner");
     await page.getByRole("combobox", { name: /^Plan length/ }).selectOption("1");

@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { readFile } from "node:fs/promises";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
+import { databaseOptions } from "../src/lib/database-options.mjs";
 import { PrismaClient } from "../src/generated/prisma/client.ts";
 
 const selection = new Map([
@@ -42,9 +43,7 @@ if (url.protocol !== "mysql:" || !url.username || !url.password || url.pathname.
 }
 const prisma = new PrismaClient({
   adapter: new PrismaMariaDb({
-    host: url.hostname, port: Number(url.port || 3306),
-    user: decodeURIComponent(url.username), password: decodeURIComponent(url.password),
-    database: decodeURIComponent(url.pathname.slice(1)), connectionLimit: 2, connectTimeout: 5000,
+    ...databaseOptions(process.env.DATABASE_URL), connectionLimit: 2, connectTimeout: 5000,
   }),
 });
 

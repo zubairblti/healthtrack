@@ -49,7 +49,7 @@ async function Diary({ searchParams }: Pick<PageProps<"/food-diary">, "searchPar
   const expected = new Map(target?.amounts.map(({ target, nutrient }) => [nutrient.code, target]));
 
   return (
-    <main className="min-h-screen bg-[#f5f7fa] p-5 text-[#123d35] sm:p-10">
+    <main className="workspace-page">
       <div className="mx-auto grid max-w-4xl gap-5">
         <Link href="/dashboard" className="w-fit text-sm underline underline-offset-4">Dashboard</Link>
         <h1 className="text-3xl font-semibold tracking-tight">Food diary</h1>

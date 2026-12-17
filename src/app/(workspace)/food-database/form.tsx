@@ -1,5 +1,7 @@
 "use client";
 
+import { FormError } from "@/components/form-error";
+
 import { useActionState } from "react";
 import { saveFood } from "./actions";
 
@@ -39,7 +41,7 @@ export function FoodForm({ categories, nutrients, initial, foodId = null }: {
           </label>
         ))}
       </fieldset>
-      {state.message && <p role="alert" className="text-sm text-red-800">{state.message}</p>}
+      <FormError message={state.message} />
       <button type="submit" className="auth-button w-fit" disabled={pending}>{pending ? "Saving…" : "Save private food"}</button>
     </form>
   );

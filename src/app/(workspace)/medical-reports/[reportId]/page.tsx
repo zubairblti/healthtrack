@@ -29,7 +29,7 @@ async function Report({ params }: Pick<PageProps<"/medical-reports/[reportId]">,
   const options = definitions.map(({ id, name }) => ({ id, name }));
   const reportDate = report.reportDate.toISOString().slice(0, 10);
   return (
-    <main className="min-h-screen bg-[#f5f7fa] p-5 text-[#123d35] sm:p-10">
+    <main className="workspace-page">
       <div className="mx-auto grid max-w-4xl gap-5">
         <Link href="/medical-reports" className="text-sm underline underline-offset-4">Medical reports</Link>
         <header>

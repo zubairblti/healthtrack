@@ -40,7 +40,7 @@ async function Recipe({ params }: Pick<PageProps<"/recipes/[recipeId]">, "params
   })));
 
   return (
-    <main className="min-h-screen bg-[#f5f7fa] p-5 text-[#123d35] sm:p-10">
+    <main className="workspace-page">
       <div className="mx-auto grid max-w-4xl gap-5">
         <Link href="/recipes" className="w-fit text-sm underline underline-offset-4">Recipes</Link>
         <header>

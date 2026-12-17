@@ -1,18 +1,18 @@
 import { z } from "zod";
+import { calendarDate, optionalText } from "@/lib/validation";
 
 export const reportCategories = [
   "Complete blood count", "Iron studies", "Vitamins", "Minerals and electrolytes",
   "Blood sugar", "Lipid profile", "Liver function", "Kidney function", "Thyroid function", "Other",
 ] as const;
 
-const optionalText = (length: number) => z.string().trim().max(length).transform((value) => value || null);
 const decimal = z.string().trim().regex(/^(?:-?\d{1,10}(?:\.\d{1,6})?)?$/).transform((value) => value || null);
 
 export const reportInput = z.object({
   title: z.string().trim().min(2).max(180),
   laboratory: optionalText(180),
   category: z.enum(reportCategories),
-  reportDate: z.iso.date().transform((value) => new Date(`${value}T00:00:00.000Z`)),
+  reportDate: calendarDate,
   doctorName: optionalText(120),
   notes: optionalText(5000),
 });

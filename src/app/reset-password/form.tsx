@@ -1,5 +1,7 @@
 "use client";
 
+import { FormError } from "@/components/form-error";
+
 import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { resetPassword } from "./actions";
@@ -35,7 +37,7 @@ export function ResetPasswordForm() {
         Confirm new password
         <input name="confirmation" type="password" autoComplete="new-password" minLength={12} required className="auth-input" />
       </label>
-      {message && <p role="alert" className="text-sm text-red-800">{message}</p>}
+      <FormError message={message} />
       <button type="submit" className="auth-button" disabled={pending}>Reset password</button>
     </form>
   );

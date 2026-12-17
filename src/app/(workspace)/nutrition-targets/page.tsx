@@ -40,7 +40,7 @@ async function NutritionTargets() {
   ];
 
   return (
-    <main className="min-h-screen bg-[#f5f7fa] p-5 text-[#123d35] sm:p-10">
+    <main className="workspace-page">
       <div className="mx-auto grid max-w-5xl gap-5">
         <Link href="/dashboard" className="w-fit text-sm underline underline-offset-4">Dashboard</Link>
         <header>

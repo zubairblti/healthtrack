@@ -1,5 +1,7 @@
 "use client";
 
+import { FormError } from "@/components/form-error";
+
 import { useState, useTransition, type FormEvent } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
@@ -42,7 +44,7 @@ export function LoginForm() {
         Password
         <input name="password" type="password" autoComplete="current-password" maxLength={72} required className="auth-input" />
       </label>
-      {message && <p role="alert" className="text-sm text-red-800">{message}</p>}
+      <FormError message={message} />
       <button type="submit" className="auth-button" disabled={pending}>{pending ? "Signing in…" : "Sign in"}</button>
     </form>
   );

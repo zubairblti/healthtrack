@@ -33,7 +33,7 @@ async function FoodDetails({ params }: Pick<PageProps<"/food-database/[foodId]">
   };
 
   return (
-    <main className="min-h-screen bg-[#f5f7fa] p-5 text-[#123d35] sm:p-10">
+    <main className="workspace-page">
       <div className="mx-auto grid max-w-4xl gap-5">
         <Link href="/food-database" className="w-fit text-sm underline underline-offset-4">Food database</Link>
         <header>

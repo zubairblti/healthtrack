@@ -1,4 +1,5 @@
 import "server-only";
+import { dateKey } from "@/lib/food/diary-values";
 
 import { createHash } from "node:crypto";
 import { database } from "@/lib/db";
@@ -28,11 +29,7 @@ export async function saveNutritionTargets(userId: string) {
   const entries = eligibleNutritionTargets(report);
   if (!entries) return false;
 
-  const formatted = new Intl.DateTimeFormat("en-CA", {
-    timeZone: report.preferences?.timeZone ?? "Asia/Karachi", year: "numeric", month: "2-digit", day: "2-digit",
-  }).formatToParts();
-  const calendar = Object.fromEntries(formatted.map(({ type, value }) => [type, value]));
-  const day = new Date(`${calendar.year}-${calendar.month}-${calendar.day}T00:00:00.000Z`);
+  const day = new Date(dateKey(report.preferences?.timeZone ?? "Asia/Karachi"));
   const assumptions = { inputs: report.inputs, dietPattern: report.preferences?.dietPattern ?? null };
   const fingerprint = createHash("sha256").update(JSON.stringify(assumptions)).digest("hex");
   const prisma = database();

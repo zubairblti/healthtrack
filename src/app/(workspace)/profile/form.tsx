@@ -1,5 +1,7 @@
 "use client";
 
+import { FormError } from "@/components/form-error";
+
 import { useActionState, useState } from "react";
 import { goalOptions } from "@/lib/profile/input";
 import { saveProfileForm } from "./actions";
@@ -137,7 +139,7 @@ export function ProfileForm({ initial, activeGoals }: { initial: Record<string, 
           {fields.map((field) => <ProfileField key={field.name} field={field} value={initial[field.name]} />)}
         </fieldset>
       ))}
-      {state.message && <p role="alert" className="text-sm text-red-800">{state.message}</p>}
+      <FormError message={state.message} />
       <div className="flex flex-wrap justify-between gap-3">
         {step > 0 && <button type="button" onClick={() => setStep(step - 1)} className="px-3 underline underline-offset-4">Back</button>}
         {last

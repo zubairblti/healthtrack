@@ -1,5 +1,7 @@
 "use client";
 
+import { FormError } from "@/components/form-error";
+
 import { useActionState } from "react";
 import { register } from "./actions";
 
@@ -21,7 +23,7 @@ export function RegistrationForm() {
         <input name="password" type="password" autoComplete="new-password" aria-describedby="password-help" minLength={12} maxLength={72} required className="auth-input" />
         <span id="password-help" className="text-xs font-normal text-[#415d54]">Use at least 12 characters.</span>
       </label>
-      {state.message && <p role="alert" className="text-sm text-red-800">{state.message}</p>}
+      <FormError message={state.message} />
       <button type="submit" className="auth-button" disabled={pending}>{pending ? "Creating account…" : "Create account"}</button>
     </form>
   );

@@ -33,9 +33,20 @@ export async function deliverDueNotifications() {
   const now = new Date();
   const reminders = await database().reminder.findMany({ where: { userId: user.id, enabled: true, nextDueAt: { lte: now, not: null } } });
   for (const reminder of reminders) await database().$transaction(async (tx) => {
-    await tx.notification.create({ data: { userId: user.id, reminderId: reminder.id, title: reminder.title, message: `Reminder: ${reminder.title}`, scheduledAt: reminder.nextDueAt } });
-    const next = nextReminderTime(reminder.nextDueAt!, reminder.recurrence);
-    await tx.reminder.update({ where: { id: reminder.id }, data: { nextDueAt: next, enabled: next !== null } });
+    const scheduledAt = reminder.nextDueAt;
+    if (!scheduledAt) return;
+    const next = nextReminderTime(scheduledAt, reminder.recurrence);
+    const claimed = await tx.reminder.updateMany({
+      where: { id: reminder.id, userId: user.id, enabled: true, nextDueAt: scheduledAt },
+      data: { nextDueAt: next, enabled: next !== null },
+    });
+    if (claimed.count) await tx.notification.create({ data: { userId: user.id, reminderId: reminder.id, title: reminder.title, scheduledAt } });
   });
+  redirect("/reminders");
+}
+
+export async function markNotificationsRead() {
+  const user = await requireUser();
+  await database().notification.updateMany({ where: { userId: user.id, readAt: null }, data: { readAt: new Date() } });
   redirect("/reminders");
 }

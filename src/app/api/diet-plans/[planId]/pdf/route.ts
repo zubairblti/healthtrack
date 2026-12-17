@@ -1,12 +1,13 @@
 import { jsPDF } from "jspdf";
 import { requireUser } from "@/lib/auth/session";
 import { database } from "@/lib/db";
+import { privateHeaders, privatePdf } from "@/lib/private-response";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ planId: string }> }) {
   const user = await requireUser();
   const { planId } = await params;
   const plan = await database().dietPlan.findFirst({ where: { id: planId, userId: user.id }, include: { days: { orderBy: { day: "asc" }, include: { meals: { orderBy: { position: "asc" }, include: { items: { orderBy: { position: "asc" } } } } } } } });
-  if (!plan) return new Response("Not found", { status: 404 });
+  if (!plan) return new Response("Not found", { status: 404, headers: privateHeaders });
   const pdf = new jsPDF();
   pdf.setFontSize(16); pdf.text(plan.title, 14, 18);
   let y = 34;
@@ -19,6 +20,5 @@ export async function GET(_request: Request, { params }: { params: Promise<{ pla
       y += 2;
     }
   }
-  const buffer = Buffer.from(pdf.output("arraybuffer"));
-  return new Response(buffer, { headers: { "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="healthtrack-${planId}.pdf"`, "Cache-Control": "private, no-store" } });
+  return privatePdf(pdf.output("arraybuffer"), `healthtrack-${plan.id}.pdf`);
 }

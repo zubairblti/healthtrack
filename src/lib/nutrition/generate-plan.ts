@@ -1,4 +1,5 @@
 import "server-only";
+import { dateKey } from "@/lib/food/diary-values";
 
 import { database } from "@/lib/db";
 import { visibleFoods } from "@/lib/food/visibility";
@@ -67,11 +68,7 @@ export async function generateDietPlan(userId: string, days: 1 | 7): Promise<{ i
   const plan = planMeals(eligible, current, days, mealsPerDay);
   if (!plan.days) return { error: plan.error };
 
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: preference?.timeZone ?? "Asia/Karachi", year: "numeric", month: "2-digit", day: "2-digit",
-  }).formatToParts();
-  const date = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
-  const startsOn = new Date(`${date.year}-${date.month}-${date.day}T00:00:00Z`);
+  const startsOn = new Date(dateKey(preference?.timeZone ?? "Asia/Karachi"));
   const saved = await prisma.dietPlan.create({
     data: {
       title: days === 1 ? "One-day food plan" : "Seven-day food plan", userId, startsOn,

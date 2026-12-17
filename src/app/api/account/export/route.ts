@@ -1,7 +1,7 @@
 import { currentUser } from "@/lib/auth/session";
 import { database } from "@/lib/db";
 
-const privateHeaders = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
+import { privateHeaders } from "@/lib/private-response";
 
 export async function GET() {
   const user = await currentUser();

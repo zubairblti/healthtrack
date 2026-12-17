@@ -1,5 +1,7 @@
 "use client";
 
+import { FormError } from "@/components/form-error";
+
 import { useActionState } from "react";
 import { generatePlan } from "./actions";
 
@@ -12,7 +14,7 @@ export function GeneratePlanForm() {
           <option value="7">Seven days</option><option value="1">One day</option>
         </select>
       </label>
-      {state.message && <p role="alert" className="text-sm text-red-800">{state.message}</p>}
+      <FormError message={state.message} />
       <button type="submit" className="auth-button w-fit" disabled={pending}>{pending ? "Generating…" : "Generate and save plan"}</button>
     </form>
   );

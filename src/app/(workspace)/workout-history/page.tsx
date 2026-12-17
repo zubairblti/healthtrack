@@ -16,7 +16,7 @@ async function WorkoutHistory() {
   ]);
   const time = new Intl.DateTimeFormat("en-PK", { timeZone: preferences?.timeZone ?? "Asia/Karachi", dateStyle: "medium", timeStyle: "short" });
   return (
-    <main className="min-h-screen bg-[#f5f7fa] p-5 text-[#123d35] sm:p-10">
+    <main className="workspace-page">
       <div className="mx-auto grid max-w-4xl gap-5">
         <Link href="/dashboard" className="w-fit text-sm underline underline-offset-4">Dashboard</Link>
         <header className="flex flex-wrap items-center justify-between gap-3">

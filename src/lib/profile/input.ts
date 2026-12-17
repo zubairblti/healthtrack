@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { calendarDate, optionalText } from "@/lib/validation";
 
 export const goalOptions = {
   weight_loss: "Lose weight",
@@ -17,7 +18,6 @@ export const goalOptions = {
   custom: "Custom goal",
 } as const;
 
-const optionalText = (max: number) => z.string().trim().max(max).transform((value) => value || null);
 const decimal = (max: number, min = 0) =>
   z.string().trim().refine((value) => !value || /^\d+(?:\.\d{1,2})?$/.test(value))
     .transform((value) => value ? Number(value) : null)
@@ -29,7 +29,7 @@ const list = z.string().max(1800).transform((value) =>
 ).refine((items) => items.length <= 25 && items.every((item) => item.length <= 120));
 const option = <T extends readonly [string, ...string[]]>(values: T) => z.enum(values);
 const flag = option(["", "yes", "no"]).transform((value) => value === "" ? null : value === "yes");
-const birthday = z.iso.date().transform((value) => new Date(`${value}T00:00:00.000Z`))
+const birthday = calendarDate
   .refine((value) => value.getUTCFullYear() >= 1900 && value < new Date());
 const timeZone = z.string().trim().max(64).refine((value) => {
   try {
