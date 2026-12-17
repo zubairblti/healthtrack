@@ -12,6 +12,8 @@
 
 # testing
 /coverage
+/playwright-report/
+/test-results/
 
 # next.js
 /.next/
@@ -31,7 +33,6 @@ yarn-error.log*
 .pnpm-debug.log*
 
 # env files (can opt-in for committing if needed)
-.env*
 
 # vercel
 .vercel
@@ -54,6 +55,7 @@ next-env.d.ts
 
 # Database backups
 *.sql
+!/prisma/migrations/**/*.sql
 *.sqlite
 *.sqlite3
 *.db
@@ -62,3 +64,4 @@ next-env.d.ts
 *.key
 *.pfx
 *.p12
+config.bat

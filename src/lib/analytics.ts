@@ -1,0 +1,45 @@
+import "server-only";
+
+import { database } from "@/lib/db";
+import { analyticsRange, type AnalyticsPeriod } from "@/lib/analytics-range";
+
+export type AnalyticsPoint = {
+  date: string;
+  nutrients: Record<string, number>;
+  missingNutrients: string[];
+  weightKg: number | null;
+  measurements: Record<string, number | null>;
+  waterMl: number;
+  sleepHours: number | null;
+  workouts: number;
+  verifiedLabs: number;
+};
+
+const key = (date: Date) => date.toISOString().slice(0, 10);
+
+export async function healthAnalytics(userId: string, period: AnalyticsPeriod, ending = new Date()): Promise<AnalyticsPoint[]> {
+  const { start, end, days } = analyticsRange(period, ending);
+  const prisma = database();
+  const [summaries, weights, measurements, water, sleep, workouts, labs] = await Promise.all([
+    prisma.dailyNutritionSummary.findMany({ where: { userId, date: { gte: start, lte: end } }, orderBy: { date: "asc" } }),
+    prisma.weightLog.findMany({ where: { userId, measuredAt: { gte: start, lte: new Date(end.getTime() + 86_400_000) } }, orderBy: { measuredAt: "asc" } }),
+    prisma.bodyMeasurement.findMany({ where: { userId, measuredAt: { gte: start, lte: new Date(end.getTime() + 86_400_000) } }, orderBy: { measuredAt: "asc" } }),
+    prisma.waterLog.findMany({ where: { userId, consumedAt: { gte: start, lt: new Date(end.getTime() + 86_400_000) } }, select: { consumedAt: true, volumeMl: true } }),
+    prisma.sleepLog.findMany({ where: { userId, bedtime: { gte: start, lt: new Date(end.getTime() + 86_400_000) } }, select: { bedtime: true, wakeTime: true } }),
+    prisma.workoutLog.findMany({ where: { userId, startedAt: { gte: start, lt: new Date(end.getTime() + 86_400_000) } }, select: { startedAt: true } }),
+    prisma.labTestResult.findMany({ where: { report: { userId }, status: "VERIFIED", reportDate: { gte: start, lte: end } }, select: { reportDate: true } }),
+  ]);
+  const byDate = new Map<string, AnalyticsPoint>();
+  for (let offset = 0; offset < days; offset++) {
+    const date = new Date(start.getTime() + offset * 86_400_000);
+    byDate.set(key(date), { date: key(date), nutrients: {}, missingNutrients: [], weightKg: null, measurements: {}, waterMl: 0, sleepHours: null, workouts: 0, verifiedLabs: 0 });
+  }
+  for (const row of summaries) { const point = byDate.get(key(row.date)); if (point) { point.nutrients = row.nutrientTotals as Record<string, number>; point.missingNutrients = (row.missingNutrients as { code: string }[]).map(({ code }) => code); } }
+  for (const row of weights) { const point = byDate.get(key(row.measuredAt)); if (point) point.weightKg = row.weightKg.toNumber(); }
+  for (const row of measurements) { const point = byDate.get(key(row.measuredAt)); if (point) point.measurements = Object.fromEntries(Object.entries(row).filter(([name]) => name.endsWith("Cm") || name.endsWith("Percent") || name.endsWith("Kg")).map(([name, value]) => [name, value == null ? null : (value as { toNumber(): number }).toNumber()])); }
+  for (const row of water) { const point = byDate.get(key(row.consumedAt)); if (point) point.waterMl += row.volumeMl; }
+  for (const row of sleep) { const point = byDate.get(key(row.bedtime)); if (point) point.sleepHours = (row.wakeTime.getTime() - row.bedtime.getTime()) / 3_600_000; }
+  for (const row of workouts) { const point = byDate.get(key(row.startedAt)); if (point) point.workouts++; }
+  for (const row of labs) { const point = byDate.get(key(row.reportDate)); if (point) point.verifiedLabs++; }
+  return [...byDate.values()];
+}

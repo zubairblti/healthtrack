@@ -7,7 +7,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -49,13 +49,13 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --background: #f5f7fa;
+  --foreground: #123d35;
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
+  --primary: #123d35;
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
@@ -81,6 +81,30 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+}
+
+.page-shell {
+  @apply grid min-w-0 gap-4 px-4 py-5 sm:px-6 xl:px-8;
+}
+
+.page-shell h1 {
+  @apply text-2xl font-semibold tracking-tight sm:text-3xl;
+}
+
+.page-shell h2 {
+  @apply text-base font-semibold;
+}
+
+.page-shell .card {
+  @apply min-w-0 rounded-xl border bg-card p-4 text-card-foreground shadow-sm;
+}
+
+.page-shell table {
+  @apply w-full text-left text-sm;
+}
+
+.page-shell :is(th, td) {
+  @apply border-b px-3 py-2;
 }
 
 .dark {
@@ -127,4 +151,35 @@
   html {
     @apply font-sans;
   }
+}
+.auth-input {
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid #9db5ac;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: #fff;
+  color: #123d35;
+}
+
+.auth-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 2.75rem;
+  border-radius: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: #123d35;
+  color: #fff;
+  font-weight: 600;
+}
+
+.auth-button:disabled {
+  opacity: 0.65;
+}
+
+.auth-input:focus-visible,
+.auth-button:focus-visible {
+  outline: 2px solid #08765f;
+  outline-offset: 3px;
 }

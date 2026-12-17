@@ -5,11 +5,830 @@
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
 }
 
 datasource db {
   provider = "mysql"
-  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum PlanStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum ReportStatus {
+  MANUAL
+  PENDING
+  EXTRACTED
+  FAILED
+  CONFIRMED
+}
+
+enum ResultStatus {
+  UNVERIFIED
+  VERIFIED
+}
+
+model User {
+  id                 String                  @id @default(cuid())
+  email              String                  @unique @db.VarChar(254)
+  name               String                  @db.VarChar(120)
+  passwordHash       String?                 @db.VarChar(255)
+  emailVerified      DateTime?
+  role               UserRole                @default(USER)
+  sessionVersion     Int                     @default(0)
+  createdAt          DateTime                @default(now())
+  updatedAt          DateTime                @updatedAt
+  accounts           Account[]
+  sessions           Session[]
+  passwordResets     PasswordReset[]
+  profile            UserProfile?
+  preferences        UserPreferences?
+  conditions         HealthCondition[]
+  allergies          Allergy[]
+  medications        Medication[]
+  goals              HealthGoal[]
+  measurements       BodyMeasurement[]
+  weightLogs         WeightLog[]
+  reports            MedicalReport[]
+  nutritionTargets   NutritionTarget[]
+  foods              FoodItem[]
+  recipes            Recipe[]
+  dietPlans          DietPlan[]
+  foodLogs           FoodLog[]
+  nutritionSummaries DailyNutritionSummary[]
+  workoutPlans       WorkoutPlan[]
+  exercises          Exercise[]
+  workoutLogs        WorkoutLog[]
+  waterLogs          WaterLog[]
+  sleepLogs          SleepLog[]
+  groceryLists       GroceryList[]
+  reminders          Reminder[]
+  notifications      Notification[]
+  auditLogs          AuditLog[]
+}
+
+model Account {
+  id                String   @id @default(cuid())
+  userId            String
+  type              String   @db.VarChar(50)
+  provider          String   @db.VarChar(100)
+  providerAccountId String   @db.VarChar(191)
+  refreshToken      String?  @db.Text
+  accessToken       String?  @db.Text
+  expiresAt         Int?
+  tokenType         String?
+  scope             String?  @db.Text
+  idToken           String?  @db.Text
+  sessionState      String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expires])
+}
+
+model PasswordReset {
+  id         String    @id @default(cuid())
+  userId     String
+  tokenHash  String    @unique @db.Char(64)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+}
+
+model UserProfile {
+  userId             String    @id
+  dateOfBirth        DateTime? @db.Date
+  physiologicalSex   String?   @db.VarChar(32)
+  gender             String?   @db.VarChar(100)
+  country            String?   @db.Char(2)
+  city               String?   @db.VarChar(120)
+  heightCm           Decimal?  @db.Decimal(6, 2)
+  targetWeightKg     Decimal?  @db.Decimal(6, 2)
+  activityLevel      String?   @db.VarChar(40)
+  gymUser            Boolean?
+  workoutsPerWeek    Int?
+  workoutMinutes     Int?
+  workoutTime        String?   @db.VarChar(10)
+  occupationActivity String?   @db.VarChar(80)
+  walkingMinutes     Int?
+  sleepMinutes       Int?
+  waterMl            Int?
+  pregnancyStatus    String?   @db.VarChar(40)
+  clinicianNotes     String?   @db.Text
+  medicalNotes       String?   @db.Text
+  onboardingComplete Boolean   @default(false)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model UserPreferences {
+  userId               String   @id
+  locale               String   @default("en-PK") @db.VarChar(35)
+  timeZone             String   @default("Asia/Karachi") @db.VarChar(64)
+  weightUnit           String   @default("kg") @db.VarChar(8)
+  heightUnit           String   @default("cm") @db.VarChar(8)
+  measurementUnit      String   @default("cm") @db.VarChar(8)
+  dietPattern          String?  @db.VarChar(32)
+  halal                Boolean?
+  preferredFoods       Json?
+  dislikedFoods        Json?
+  localAvailability    Json?
+  mealsPerDay          Int?
+  canCook              Boolean?
+  cookingMinutes       Int?
+  notificationsEnabled Boolean  @default(true)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model HealthCondition {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String   @db.VarChar(180)
+  notes     String?  @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
+}
+
+model Allergy {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String   @db.VarChar(180)
+  intolerance Boolean  @default(false)
+  notes       String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
+}
+
+model Medication {
+  id           String   @id @default(cuid())
+  userId       String
+  name         String   @db.VarChar(180)
+  isSupplement Boolean  @default(false)
+  notes        String?  @db.Text
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model HealthGoal {
+  id          String   @id @default(cuid())
+  userId      String
+  kind        String   @db.VarChar(60)
+  description String?  @db.VarChar(255)
+  priority    Int      @default(0)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, active, priority])
+}
+
+model BodyMeasurement {
+  id             String   @id @default(cuid())
+  userId         String
+  measuredAt     DateTime
+  waistCm        Decimal? @db.Decimal(6, 2)
+  hipCm          Decimal? @db.Decimal(6, 2)
+  chestCm        Decimal? @db.Decimal(6, 2)
+  neckCm         Decimal? @db.Decimal(6, 2)
+  armCm          Decimal? @db.Decimal(6, 2)
+  thighCm        Decimal? @db.Decimal(6, 2)
+  bodyFatPercent Decimal? @db.Decimal(5, 2)
+  muscleMassKg   Decimal? @db.Decimal(6, 2)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, measuredAt])
+}
+
+model WeightLog {
+  id         String   @id @default(cuid())
+  userId     String
+  measuredAt DateTime
+  weightKg   Decimal  @db.Decimal(6, 2)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, measuredAt])
+}
+
+model MedicalReport {
+  id            String              @id @default(cuid())
+  userId        String
+  title         String              @db.VarChar(180)
+  laboratory    String?             @db.VarChar(180)
+  reportDate    DateTime            @db.Date
+  category      String              @db.VarChar(80)
+  doctorName    String?             @db.VarChar(120)
+  notes         String?             @db.Text
+  status        ReportStatus        @default(MANUAL)
+  extractedText String?             @db.LongText
+  confidence    Decimal?            @db.Decimal(5, 2)
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  user          User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  files         MedicalReportFile[]
+  results       LabTestResult[]
+
+  @@index([userId, reportDate])
+  @@index([userId, category, reportDate])
+}
+
+model MedicalReportFile {
+  id           String        @id @default(cuid())
+  reportId     String
+  storageKey   String        @unique @db.VarChar(191)
+  originalName String        @db.VarChar(255)
+  contentType  String        @db.VarChar(80)
+  sizeBytes    Int           @db.UnsignedInt
+  sha256       String        @db.Char(64)
+  content      Bytes?        @db.LongBlob
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  report       MedicalReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@index([reportId])
+}
+
+model LabTestDefinition {
+  id        String              @id @default(cuid())
+  code      String              @unique @db.VarChar(60)
+  name      String              @db.VarChar(180)
+  category  String              @db.VarChar(80)
+  aliases   Json?
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+  ranges    LabReferenceRange[]
+  results   LabTestResult[]
+}
+
+model LabReferenceRange {
+  id               String            @id @default(cuid())
+  definitionId     String
+  laboratory       String?           @db.VarChar(180)
+  method           String?           @db.VarChar(120)
+  physiologicalSex String?           @db.VarChar(32)
+  situation        String?           @db.VarChar(64)
+  ageMinYears      Int?
+  ageMaxYears      Int?
+  unit             String            @db.VarChar(40)
+  lowerLimit       Decimal?          @db.Decimal(16, 6)
+  upperLimit       Decimal?          @db.Decimal(16, 6)
+  source           String?           @db.VarChar(500)
+  version          String            @db.VarChar(50)
+  effectiveAt      DateTime          @default(now())
+  retiredAt        DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  definition       LabTestDefinition @relation(fields: [definitionId], references: [id], onDelete: Restrict)
+
+  @@index([definitionId, unit, effectiveAt])
+}
+
+model LabTestResult {
+  id               String             @id @default(cuid())
+  reportId         String
+  definitionId     String?
+  name             String             @db.VarChar(180)
+  numericValue     Decimal?           @db.Decimal(16, 6)
+  qualitativeValue String?            @db.VarChar(255)
+  unit             String?            @db.VarChar(40)
+  lowerLimit       Decimal?           @db.Decimal(16, 6)
+  upperLimit       Decimal?           @db.Decimal(16, 6)
+  referenceText    String?            @db.VarChar(255)
+  reportDate       DateTime           @db.Date
+  notes            String?            @db.Text
+  source           String             @db.VarChar(50)
+  status           ResultStatus       @default(UNVERIFIED)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  report           MedicalReport      @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  definition       LabTestDefinition? @relation(fields: [definitionId], references: [id], onDelete: SetNull)
+
+  @@index([reportId, status])
+  @@index([definitionId, reportDate])
+}
+
+model Nutrient {
+  id        String                  @id @default(cuid())
+  code      String                  @unique @db.VarChar(60)
+  name      String                  @db.VarChar(120)
+  unit      String                  @db.VarChar(24)
+  createdAt DateTime                @default(now())
+  updatedAt DateTime                @updatedAt
+  foods     FoodNutrient[]
+  targets   NutritionTargetAmount[]
+}
+
+model NutritionTarget {
+  id                 String                  @id @default(cuid())
+  userId             String
+  calculationVersion String                  @db.VarChar(60)
+  ruleVersion        String                  @db.VarChar(60)
+  effectiveDate      DateTime                @db.Date
+  assumptions        Json
+  createdAt          DateTime                @default(now())
+  updatedAt          DateTime                @updatedAt
+  user               User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amounts            NutritionTargetAmount[]
+  dietPlans          DietPlan[]
+
+  @@index([userId, effectiveDate])
+}
+
+model NutritionTargetAmount {
+  targetId   String
+  nutrientId String
+  target     Decimal?        @db.Decimal(14, 5)
+  upperLimit Decimal?        @db.Decimal(14, 5)
+  reference  String?         @db.VarChar(500)
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+  set        NutritionTarget @relation(fields: [targetId], references: [id], onDelete: Cascade)
+  nutrient   Nutrient        @relation(fields: [nutrientId], references: [id], onDelete: Restrict)
+
+  @@id([targetId, nutrientId])
+  @@index([nutrientId])
+}
+
+model FoodCategory {
+  id        String     @id @default(cuid())
+  slug      String     @unique @db.VarChar(80)
+  name      String     @db.VarChar(120)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  foods     FoodItem[]
+}
+
+model FoodItem {
+  id           String             @id @default(cuid())
+  ownerId      String?
+  categoryId   String?
+  name         String             @db.VarChar(180)
+  brand        String?            @db.VarChar(120)
+  sourceName   String?            @db.VarChar(120)
+  sourceKey    String?            @db.VarChar(120)
+  sourceUrl    String?            @db.VarChar(500)
+  country      String?            @db.Char(2)
+  dietaryTags  Json?
+  allergenTags Json?
+  retiredAt    DateTime?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  owner        User?              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  category     FoodCategory?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  nutrients    FoodNutrient[]
+  servings     FoodServing[]
+  ingredients  RecipeIngredient[]
+  dietItems    DietMealItem[]
+  logItems     FoodLogItem[]
+  groceryItems GroceryListItem[]
+
+  @@unique([sourceName, sourceKey])
+  @@index([ownerId, name])
+  @@index([categoryId, retiredAt])
+}
+
+model FoodNutrient {
+  foodId     String
+  nutrientId String
+  per100g    Decimal  @db.Decimal(16, 6)
+  source     String?  @db.VarChar(500)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  food       FoodItem @relation(fields: [foodId], references: [id], onDelete: Cascade)
+  nutrient   Nutrient @relation(fields: [nutrientId], references: [id], onDelete: Restrict)
+
+  @@id([foodId, nutrientId])
+  @@index([nutrientId])
+}
+
+model FoodServing {
+  id        String   @id @default(cuid())
+  foodId    String
+  label     String   @db.VarChar(80)
+  unit      String   @db.VarChar(24)
+  quantity  Decimal  @db.Decimal(12, 4)
+  grams     Decimal  @db.Decimal(12, 4)
+  source    String?  @db.VarChar(500)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  food      FoodItem @relation(fields: [foodId], references: [id], onDelete: Cascade)
+
+  @@unique([foodId, label])
+}
+
+model Recipe {
+  id             String             @id @default(cuid())
+  ownerId        String?
+  name           String             @db.VarChar(180)
+  servings       Decimal            @db.Decimal(8, 2)
+  prepMinutes    Int?
+  cookingMinutes Int?
+  cookedGrams    Decimal?           @db.Decimal(12, 4)
+  instructions   String?            @db.Text
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  owner          User?              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  ingredients    RecipeIngredient[]
+  dietItems      DietMealItem[]
+  logItems       FoodLogItem[]
+
+  @@index([ownerId, name])
+}
+
+model RecipeIngredient {
+  id        String    @id @default(cuid())
+  recipeId  String
+  foodId    String?
+  foodName  String    @db.VarChar(180)
+  quantity  Decimal   @db.Decimal(12, 4)
+  unit      String    @db.VarChar(24)
+  grams     Decimal   @db.Decimal(12, 4)
+  position  Int
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  recipe    Recipe    @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  food      FoodItem? @relation(fields: [foodId], references: [id], onDelete: SetNull)
+
+  @@unique([recipeId, position])
+  @@index([foodId])
+}
+
+model DietPlan {
+  id                 String           @id @default(cuid())
+  userId             String
+  nutritionTargetId  String?
+  title              String           @db.VarChar(180)
+  startsOn           DateTime         @db.Date
+  status             PlanStatus       @default(ACTIVE)
+  calculationVersion String           @db.VarChar(60)
+  ruleVersion        String           @db.VarChar(60)
+  constraints        Json
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  user               User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  nutritionTarget    NutritionTarget? @relation(fields: [nutritionTargetId], references: [id], onDelete: SetNull)
+  days               DietPlanDay[]
+  groceryLists       GroceryList[]
+
+  @@index([userId, status, startsOn])
+  @@index([nutritionTargetId])
+}
+
+model DietPlanDay {
+  id        String     @id @default(cuid())
+  planId    String
+  day       DateTime   @db.Date
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  plan      DietPlan   @relation(fields: [planId], references: [id], onDelete: Cascade)
+  meals     DietMeal[]
+
+  @@unique([planId, day])
+}
+
+model DietMeal {
+  id          String         @id @default(cuid())
+  dayId       String
+  name        String         @db.VarChar(120)
+  timeMinutes Int?
+  position    Int
+  locked      Boolean        @default(false)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  day         DietPlanDay    @relation(fields: [dayId], references: [id], onDelete: Cascade)
+  items       DietMealItem[]
+
+  @@unique([dayId, position])
+}
+
+model DietMealItem {
+  id               String        @id @default(cuid())
+  mealId           String
+  foodId           String?
+  recipeId         String?
+  itemName         String        @db.VarChar(180)
+  quantity         Decimal       @db.Decimal(12, 4)
+  unit             String        @db.VarChar(24)
+  grams            Decimal?      @db.Decimal(12, 4)
+  nutrientSnapshot Json
+  explanation      String?       @db.Text
+  position         Int
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  meal             DietMeal      @relation(fields: [mealId], references: [id], onDelete: Cascade)
+  food             FoodItem?     @relation(fields: [foodId], references: [id], onDelete: SetNull)
+  recipe           Recipe?       @relation(fields: [recipeId], references: [id], onDelete: SetNull)
+  consumption      FoodLogItem[]
+
+  @@unique([mealId, position])
+  @@index([foodId])
+  @@index([recipeId])
+}
+
+model FoodLog {
+  id        String        @id @default(cuid())
+  userId    String
+  date      DateTime      @db.Date
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     FoodLogItem[]
+
+  @@unique([userId, date])
+}
+
+model FoodLogItem {
+  id               String        @id @default(cuid())
+  logId            String
+  plannedItemId    String?
+  foodId           String?
+  recipeId         String?
+  itemName         String        @db.VarChar(180)
+  meal             String?       @db.VarChar(80)
+  consumedAt       DateTime
+  quantity         Decimal       @db.Decimal(12, 4)
+  unit             String        @db.VarChar(24)
+  grams            Decimal?      @db.Decimal(12, 4)
+  nutrientSnapshot Json
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  log              FoodLog       @relation(fields: [logId], references: [id], onDelete: Cascade)
+  plannedItem      DietMealItem? @relation(fields: [plannedItemId], references: [id], onDelete: SetNull)
+  food             FoodItem?     @relation(fields: [foodId], references: [id], onDelete: SetNull)
+  recipe           Recipe?       @relation(fields: [recipeId], references: [id], onDelete: SetNull)
+
+  @@unique([logId, plannedItemId])
+  @@index([logId, consumedAt])
+  @@index([foodId])
+  @@index([recipeId])
+}
+
+model DailyNutritionSummary {
+  userId             String
+  date               DateTime @db.Date
+  calculationVersion String   @db.VarChar(60)
+  nutrientTotals     Json
+  missingNutrients   Json
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, date])
+}
+
+model Exercise {
+  id        String                @id @default(cuid())
+  ownerId   String?
+  name      String                @db.VarChar(180)
+  category  String                @db.VarChar(80)
+  equipment String?               @db.VarChar(120)
+  createdAt DateTime              @default(now())
+  updatedAt DateTime              @updatedAt
+  owner     User?                 @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  plans     WorkoutPlanExercise[]
+  logs      WorkoutSet[]
+
+  @@index([ownerId, category, name])
+}
+
+model WorkoutPlan {
+  id        String                @id @default(cuid())
+  userId    String
+  name      String                @db.VarChar(180)
+  notes     String?               @db.Text
+  createdAt DateTime              @default(now())
+  updatedAt DateTime              @updatedAt
+  user      User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercises WorkoutPlanExercise[]
+  logs      WorkoutLog[]
+
+  @@index([userId, createdAt])
+}
+
+model WorkoutPlanExercise {
+  id              String      @id @default(cuid())
+  workoutPlanId   String
+  exerciseId      String?
+  exerciseName    String      @db.VarChar(180)
+  position        Int
+  sets            Int?
+  reps            Int?
+  durationSeconds Int?
+  restSeconds     Int?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  workoutPlan     WorkoutPlan @relation(fields: [workoutPlanId], references: [id], onDelete: Cascade)
+  exercise        Exercise?   @relation(fields: [exerciseId], references: [id], onDelete: SetNull)
+
+  @@unique([workoutPlanId, position])
+  @@index([exerciseId])
+}
+
+model WorkoutLog {
+  id              String       @id @default(cuid())
+  userId          String
+  workoutPlanId   String?
+  label           String       @db.VarChar(180)
+  startedAt       DateTime
+  durationSeconds Int?
+  notes           String?      @db.Text
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workoutPlan     WorkoutPlan? @relation(fields: [workoutPlanId], references: [id], onDelete: SetNull)
+  sets            WorkoutSet[]
+
+  @@index([userId, startedAt])
+  @@index([workoutPlanId])
+}
+
+model WorkoutSet {
+  id              String     @id @default(cuid())
+  workoutLogId    String
+  exerciseId      String?
+  exerciseName    String     @db.VarChar(180)
+  position        Int
+  repetitions     Int?
+  weightKg        Decimal?   @db.Decimal(7, 2)
+  durationSeconds Int?
+  restSeconds     Int?
+  notes           String?    @db.Text
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  workoutLog      WorkoutLog @relation(fields: [workoutLogId], references: [id], onDelete: Cascade)
+  exercise        Exercise?  @relation(fields: [exerciseId], references: [id], onDelete: SetNull)
+
+  @@unique([workoutLogId, position])
+  @@index([exerciseId])
+}
+
+model WaterLog {
+  id         String   @id @default(cuid())
+  userId     String
+  consumedAt DateTime
+  volumeMl   Int      @db.UnsignedInt
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, consumedAt])
+}
+
+model SleepLog {
+  id        String   @id @default(cuid())
+  userId    String
+  bedtime   DateTime
+  wakeTime  DateTime
+  quality   Int?
+  notes     String?  @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, bedtime])
+}
+
+model GroceryList {
+  id        String            @id @default(cuid())
+  userId    String
+  planId    String?
+  title     String            @db.VarChar(180)
+  startsOn  DateTime?         @db.Date
+  endsOn    DateTime?         @db.Date
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan      DietPlan?         @relation(fields: [planId], references: [id], onDelete: SetNull)
+  items     GroceryListItem[]
+
+  @@index([userId, createdAt])
+  @@index([planId])
+}
+
+model GroceryListItem {
+  id        String      @id @default(cuid())
+  listId    String
+  foodId    String?
+  name      String      @db.VarChar(180)
+  category  String?     @db.VarChar(120)
+  quantity  Decimal     @db.Decimal(12, 4)
+  unit      String      @db.VarChar(24)
+  purchased Boolean     @default(false)
+  available Boolean     @default(false)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  list      GroceryList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  food      FoodItem?   @relation(fields: [foodId], references: [id], onDelete: SetNull)
+
+  @@index([listId])
+  @@index([foodId])
+}
+
+model Reminder {
+  id            String         @id @default(cuid())
+  userId        String
+  kind          String         @db.VarChar(50)
+  title         String         @db.VarChar(180)
+  timeZone      String         @db.VarChar(64)
+  nextDueAt     DateTime?
+  recurrence    Json?
+  enabled       Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  notifications Notification[]
+
+  @@index([userId, enabled, nextDueAt])
+  @@index([enabled, nextDueAt])
+}
+
+model Notification {
+  id          String    @id @default(cuid())
+  userId      String
+  reminderId  String?
+  title       String    @db.VarChar(180)
+  message     String?   @db.VarChar(500)
+  scheduledAt DateTime?
+  readAt      DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reminder    Reminder? @relation(fields: [reminderId], references: [id], onDelete: SetNull)
+
+  @@unique([reminderId, scheduledAt])
+  @@index([userId, readAt, createdAt])
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  actorId      String?
+  action       String   @db.VarChar(80)
+  resourceType String?  @db.VarChar(80)
+  resourceId   String?  @db.VarChar(191)
+  createdAt    DateTime @default(now())
+  actor        User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@index([action, createdAt])
+}
+
+model ApplicationSetting {
+  key       String   @id @db.VarChar(120)
+  value     Json
+  version   Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AuthRateLimit {
+  key       String   @id @db.Char(64)
+  attempts  Int      @db.UnsignedInt
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([expiresAt])
 }
