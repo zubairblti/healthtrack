@@ -4,6 +4,7 @@ import Link from "next/link";
 import { MeasurementTrend } from "@/components/measurement-trend";
 import { requireUser } from "@/lib/auth/session";
 import { database } from "@/lib/db";
+import { groupLabSeries, labSeriesId, verifiedNumericSeries } from "@/lib/reports/lab-series";
 
 type LabPageProps = Pick<PageProps<"/lab-results">, "searchParams">;
 
@@ -17,19 +18,13 @@ async function LabResults({ searchParams }: LabPageProps) {
     take: 200,
   });
 
-  function seriesId(result: typeof results[number]) {
-    return result.definitionId ?? result.name.trim().toLowerCase();
-  }
-  const choices = new Map(results.map((result) => [seriesId(result), result.definition?.name ?? result.name]));
+  const choices = new Map([...groupLabSeries(results)].map(([id]) => [id, results.find((result) => labSeriesId(result) === id)?.definition?.name ?? id]));
   const selected = typeof test === "string" && choices.has(test) ? test : choices.keys().next().value;
-  const history = results.filter((result) => seriesId(result) === selected);
+  const history = results.filter((result) => labSeriesId(result) === selected);
   const comparable = history.filter((result) => result.status === "VERIFIED" && result.numericValue !== null && result.unit);
   const units = [...new Set(comparable.map((result) => result.unit).filter((value): value is string => Boolean(value)))];
   const selectedUnit = units.find((value) => value === unit) ?? units[0];
-  const points = comparable.toReversed().filter((result) => result.unit === selectedUnit).map((result) => ({
-    date: result.reportDate.toISOString().slice(0, 10),
-    value: Number(result.numericValue),
-  }));
+  const points = selected ? verifiedNumericSeries(comparable, selected, selectedUnit).map(({ date, value }) => ({ date, value })) : [];
 
   return (
     <main className="workspace-page">

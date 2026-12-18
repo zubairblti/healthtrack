@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { optionalText } from "@/lib/validation";
 
 export const exerciseCategories = [
   "Chest", "Back", "Shoulders", "Biceps", "Triceps", "Legs", "Core", "Full body",
@@ -16,5 +17,5 @@ export const workoutExerciseInput = z.object({
   weight: z.string().regex(/^(?:\d{1,3}(?:\.\d{1,2})?)?$/).transform((value) => value || null),
   duration: integer(1440),
   rest: integer(1800),
-  notes: z.string().trim().max(1500).transform((value) => value || null),
+  notes: optionalText(1500),
 });

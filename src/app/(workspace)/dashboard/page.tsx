@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { PageLoading } from "@/components/page-loading";
-import { MeasurementTrend } from "@/components/measurement-trend";
+import { WeightTrend } from "@/components/weight-trend";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth/session";
 import { dashboardData } from "@/lib/dashboard";
@@ -35,7 +35,7 @@ async function Dashboard() {
         </section>
         <section className="card min-w-0">
           <h2>Weight progress</h2>
-          {data.health.history.length > 1 ? <MeasurementTrend unit="kg" points={data.health.history.map(({ measuredAt, weightKg }) => ({ date: measuredAt.toISOString().slice(0, 10), value: weightKg }))} /> :
+          {data.health.history.length > 1 ? <WeightTrend history={data.health.history} /> :
             <p className="text-sm">Record at least two weigh-ins to see your progress. <Link href="/profile" className="underline">Update measurements</Link></p>}
         </section>
         <div className="grid gap-5 lg:grid-cols-2">

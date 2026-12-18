@@ -1,24 +1,16 @@
 import "server-only";
 
-import Decimal from "decimal.js";
 import type { z } from "zod";
 import { database } from "@/lib/db";
 import type { profileInput } from "./input";
-
-function scaled(value: number | null, factor: string) {
-  return value === null ? null : new Decimal(value).times(factor).toFixed(2);
-}
+import { heightToCm, measurementToCm, weightToKg } from "./units";
 
 export async function saveProfile(userId: string, input: z.output<typeof profileInput>) {
-  const weightFactor = input.weightUnit === "lb" ? "0.45359237" : "1";
-  const lengthFactor = input.measurementUnit === "in" ? "2.54" : "1";
-  const height = input.heightUnit === "ft-in" && input.height !== null
-    ? new Decimal(input.height).times(12).plus(input.heightInches ?? 0).times("2.54").toFixed(2)
-    : scaled(input.height, "1");
+  const height = heightToCm(input.height, input.heightInches, input.heightUnit);
   const profile = {
     dateOfBirth: input.dateOfBirth, physiologicalSex: input.physiologicalSex || null,
     gender: input.gender, country: input.country, city: input.city, heightCm: height,
-    targetWeightKg: scaled(input.targetWeight, weightFactor), activityLevel: input.activityLevel || null,
+    targetWeightKg: weightToKg(input.targetWeight, input.weightUnit), activityLevel: input.activityLevel || null,
     gymUser: input.gymUser, workoutsPerWeek: input.workoutsPerWeek, workoutMinutes: input.workoutMinutes,
     workoutTime: input.workoutTime || null, occupationActivity: input.occupationActivity,
     walkingMinutes: input.walkingMinutes, sleepMinutes: input.sleepHours === null ? null : Math.round(input.sleepHours * 60),
@@ -33,10 +25,10 @@ export async function saveProfile(userId: string, input: z.output<typeof profile
     cookingMinutes: input.cookingMinutes,
   };
   const measurements = {
-    waistCm: scaled(input.waist, lengthFactor), hipCm: scaled(input.hip, lengthFactor),
-    chestCm: scaled(input.chest, lengthFactor), neckCm: scaled(input.neck, lengthFactor),
-    armCm: scaled(input.arm, lengthFactor), thighCm: scaled(input.thigh, lengthFactor),
-    bodyFatPercent: scaled(input.bodyFat, "1"), muscleMassKg: scaled(input.muscleMass, weightFactor),
+    waistCm: measurementToCm(input.waist, input.measurementUnit), hipCm: measurementToCm(input.hip, input.measurementUnit),
+    chestCm: measurementToCm(input.chest, input.measurementUnit), neckCm: measurementToCm(input.neck, input.measurementUnit),
+    armCm: measurementToCm(input.arm, input.measurementUnit), thighCm: measurementToCm(input.thigh, input.measurementUnit),
+    bodyFatPercent: input.bodyFat === null ? null : input.bodyFat.toFixed(2), muscleMassKg: weightToKg(input.muscleMass, input.weightUnit),
   };
 
   await database().$transaction(async (tx) => {
@@ -45,7 +37,7 @@ export async function saveProfile(userId: string, input: z.output<typeof profile
     await tx.userPreferences.upsert({ where: { userId }, create: { userId, ...preferences }, update: preferences });
 
     const measuredAt = new Date();
-    const weight = scaled(input.currentWeight, weightFactor);
+    const weight = weightToKg(input.currentWeight, input.weightUnit);
     const latest = await tx.weightLog.findFirst({ where: { userId }, orderBy: { measuredAt: "desc" } });
     if (weight !== null && !latest?.weightKg.equals(weight)) {
       await tx.weightLog.create({ data: { userId, measuredAt, weightKg: weight } });

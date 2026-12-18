@@ -5,6 +5,7 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth/session";
 import { database } from "@/lib/db";
 import { workoutExerciseInput } from "@/lib/fitness/input";
+import { findOrCreateExercise } from "@/lib/fitness/exercises";
 
 const schema = workoutExerciseInput.extend({ title: z.string().trim().min(2).max(180) });
 
@@ -23,12 +24,7 @@ export async function saveWorkoutPlan(planId: string | null, _previous: { messag
     const plan = planId ? { id: planId } : await tx.workoutPlan.create({
       data: { userId: user.id, name: values.title, notes: values.notes }, select: { id: true },
     });
-    const exercise = await tx.exercise.findFirst({
-      where: { name: values.exercise, category: values.category, OR: [{ ownerId: user.id }, { ownerId: null }] },
-      select: { id: true },
-    }) ?? await tx.exercise.create({
-      data: { ownerId: user.id, name: values.exercise, category: values.category }, select: { id: true },
-    });
+    const exercise = await findOrCreateExercise(tx, user.id, values.exercise, values.category);
     const last = await tx.workoutPlanExercise.findFirst({
       where: { workoutPlanId: plan.id }, orderBy: { position: "desc" }, select: { position: true },
     });

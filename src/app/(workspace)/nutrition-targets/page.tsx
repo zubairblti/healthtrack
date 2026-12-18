@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { PageLoading } from "@/components/page-loading";
 import Link from "next/link";
 import { BmiMeter } from "@/components/bmi-meter";
-import { MeasurementTrend } from "@/components/measurement-trend";
+import { WeightTrend } from "@/components/weight-trend";
 import { requireUser } from "@/lib/auth/session";
 import { database } from "@/lib/db";
 import { calculationVersion } from "@/lib/health/calculations";
@@ -92,9 +92,7 @@ async function NutritionTargets() {
           <h2 className="text-lg font-semibold">Weight history</h2>
           <p className="mt-2 text-sm">Target {display(report.targetWeight, "kg", 1)} · change over displayed weights {display(report.weightChange, "kg", 2)}</p>
           {report.history.length > 1 && (
-            <MeasurementTrend unit="kg" points={report.history.map(({ measuredAt, weightKg }) => ({
-              date: measuredAt.toISOString().slice(0, 10), value: weightKg,
-            }))} />
+            <WeightTrend history={report.history} />
           )}
           {report.history.length > 0 ? (
             <ul className="mt-4 divide-y divide-[#dbe8e2] text-sm">

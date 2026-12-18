@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
 import { database } from "@/lib/db";
 import { workoutExerciseInput } from "@/lib/fitness/input";
+import { findOrCreateExercise } from "@/lib/fitness/exercises";
 
 export async function logWorkout(_previous: { message: string }, form: FormData) {
   const user = await requireUser();
@@ -11,12 +12,7 @@ export async function logWorkout(_previous: { message: string }, form: FormData)
   if (!result.success) return { message: "Check the exercise name, category and quantities." };
   const input = result.data;
   await database().$transaction(async (tx) => {
-    const exercise = await tx.exercise.findFirst({
-      where: { name: input.exercise, category: input.category, OR: [{ ownerId: user.id }, { ownerId: null }] },
-      select: { id: true },
-    }) ?? await tx.exercise.create({
-      data: { ownerId: user.id, name: input.exercise, category: input.category }, select: { id: true },
-    });
+    const exercise = await findOrCreateExercise(tx, user.id, input.exercise, input.category);
     await tx.workoutLog.create({
       data: {
         userId: user.id, label: input.exercise, startedAt: new Date(), notes: input.notes,
