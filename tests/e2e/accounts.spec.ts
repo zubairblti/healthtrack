@@ -27,6 +27,9 @@ test("manages a synthetic account, profile and private report", async ({ page, r
     await page.goto("/dashboard");
     await expect(page).toHaveURL(/\/login$/);
     expect((await page.request.get("/api/account/export")).status()).toBe(401);
+    const anonymousUpload = await page.request.post("/api/reports");
+    expect(anonymousUpload.status()).toBe(401);
+    expect(anonymousUpload.headers()["cache-control"]).toBe("private, no-store");
     expect((await page.request.get("/api/account/reports/laboratory")).status()).toBe(401);
     await page.getByRole("link", { name: "Create an account" }).click();
     const registration = page.getByRole("form", { name: "Create account" });
@@ -193,6 +196,8 @@ test("manages a synthetic account, profile and private report", async ({ page, r
     await page.getByLabel("Duration (minutes)").fill("20");
     await page.getByRole("button", { name: "Log workout" }).click();
     await expect(page.getByRole("heading", { name: "Synthetic walk" })).toBeVisible();
+    const exercise = await prisma.exercise.findFirstOrThrow({ where: { ownerId: user.id, name: "Synthetic walk" } });
+    expect(await prisma.workoutSet.count({ where: { exerciseId: exercise.id, workoutLog: { userId: user.id } } })).toBe(1);
     await page.goto("/dashboard");
 
     await page.getByRole("link", { name: "Medical reports" }).click();

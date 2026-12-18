@@ -20,6 +20,8 @@
 
 ## Active backlog
 
+- Phase A fitness, chart and upload pass: shared exercise lookup and creation across workout routes, shared weight chart preparation, and consistent private headers for report upload responses. See the Phase A report for the remaining audit and test checklist.
+
 - Phase A page and validation pass: 17 protected pages share their outer layout styling. Profile and report inputs share date and optional text validation. The analytics checkpoint's synthetic browser run passed. The new batch still needs full browser verification.
 
 - Phase A continuation is tracked in [PHASE-A-REFACTORING-REPORT.md](PHASE-A-REFACTORING-REPORT.md). The prior browser run passed in 59 seconds. The current refactor narrows analytics projections and shares query date boundaries. Complete the module audit and verify the updated build before beginning any later phase.

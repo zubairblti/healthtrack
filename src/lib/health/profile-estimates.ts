@@ -7,13 +7,41 @@ export async function profileEstimates(userId: string) {
   const profile = await database().user.findUniqueOrThrow({
     where: { id: userId },
     select: {
-      profile: true,
+      profile: {
+        select: {
+          dateOfBirth: true,
+          heightCm: true,
+          targetWeightKg: true,
+          physiologicalSex: true,
+          activityLevel: true,
+          pregnancyStatus: true,
+          clinicianNotes: true,
+          medicalNotes: true,
+        },
+      },
       preferences: { select: { timeZone: true, dietPattern: true } },
       conditions: { select: { id: true }, take: 1 },
       medications: { where: { isSupplement: false }, select: { id: true }, take: 1 },
       goals: { where: { active: true }, select: { kind: true } },
-      weightLogs: { orderBy: [{ measuredAt: "desc" }, { id: "desc" }], take: 12 },
-      measurements: { orderBy: [{ measuredAt: "desc" }, { id: "desc" }], take: 12 },
+      weightLogs: {
+        orderBy: [{ measuredAt: "desc" }, { id: "desc" }],
+        take: 12,
+        select: { id: true, measuredAt: true, weightKg: true },
+      },
+      measurements: {
+        orderBy: [{ measuredAt: "desc" }, { id: "desc" }],
+        take: 12,
+        select: {
+          waistCm: true,
+          hipCm: true,
+          chestCm: true,
+          neckCm: true,
+          armCm: true,
+          thighCm: true,
+          bodyFatPercent: true,
+          muscleMassKg: true,
+        },
+      },
     },
   });
   const bio = profile.profile;

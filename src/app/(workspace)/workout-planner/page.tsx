@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { PageLoading } from "@/components/page-loading";
 import Link from "next/link";
 import { database } from "@/lib/db";
+import { listExercises } from "@/lib/fitness/exercises";
 import { requireUser } from "@/lib/auth/session";
 import { WorkoutForm } from "@/components/workout-form";
 import { logCompletedPlan } from "./actions";
@@ -10,7 +11,7 @@ async function WorkoutPlanner() {
   const user = await requireUser();
   const prisma = database();
   const [exercises, plans] = await Promise.all([
-    prisma.exercise.findMany({ where: { OR: [{ ownerId: user.id }, { ownerId: null }] }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    listExercises(user.id),
     prisma.workoutPlan.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, include: { exercises: { orderBy: { position: "asc" } } } }),
   ]);
 
