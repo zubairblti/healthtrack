@@ -12,8 +12,11 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const user = await requireUser();
   const params = await searchParams;
   const period: AnalyticsPeriod = params.period === "day" || params.period === "month" ? params.period : "week";
+  const customStart = typeof params.start === "string" ? new Date(`${params.start}T00:00:00.000Z`) : null;
+  const customEnd = typeof params.end === "string" ? new Date(`${params.end}T00:00:00.000Z`) : null;
+  const customRange = customStart && customEnd && Number.isFinite(customStart.getTime()) && Number.isFinite(customEnd.getTime()) && customStart.getTime() <= customEnd.getTime() ? { start: customStart, end: customEnd } : undefined;
   const [points, profile, targets] = await Promise.all([
-    healthAnalytics(user.id, period),
+    healthAnalytics(user.id, period, new Date(), customRange),
     database().userProfile.findUnique({ where: { userId: user.id }, select: { heightCm: true } }),
     database().nutritionTarget.findFirst({
       where: { userId: user.id, effectiveDate: { lte: new Date() } },
@@ -27,7 +30,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const sleep = average(points.flatMap(({ sleepHours }) => sleepHours === null ? [] : [sleepHours]));
   const workouts = points.reduce((sum, point) => sum + point.workouts, 0);
   return <main className="page-shell"><Link href="/dashboard" className="text-sm underline">Dashboard</Link><h1>Health analytics</h1><p>Daily nutrition, body, activity, hydration, sleep and verified laboratory trends.</p>
-    <nav className="flex gap-3 text-sm"><Link href="/analytics?period=day" className="underline">Day</Link><Link href="/analytics?period=week" className="underline">Week</Link><Link href="/analytics?period=month" className="underline">Month</Link></nav>
+    <nav className="flex flex-wrap items-end gap-3 text-sm"><span className="font-medium">Range:</span><Link href="/analytics?period=day" className="underline">Today</Link><Link href="/analytics?period=week" className="underline">Last 7 days</Link><Link href="/analytics?period=month" className="underline">Last 30 days</Link><form className="flex flex-wrap items-end gap-2" method="get"><label>From<input className="ml-1 rounded-md border bg-background px-2 py-1" type="date" name="start" defaultValue={customStart?.toISOString().slice(0, 10)} /></label><label>To<input className="ml-1 rounded-md border bg-background px-2 py-1" type="date" name="end" defaultValue={customEnd?.toISOString().slice(0, 10)} /></label><button className="auth-button min-h-8 px-3 py-1" type="submit">Apply</button></form></nav>
     <section className="card space-y-2"><h2>Download reports</h2>
       <p className="text-sm text-muted-foreground">Each PDF covers the last 30 days.</p>
       <div className="flex flex-wrap gap-3 text-sm">
@@ -83,5 +86,6 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
       </div>}
     </section>
     <details className="card"><summary className="cursor-pointer font-semibold">Daily trend table</summary><div className="overflow-x-auto"><table><thead><tr><th>Date</th><th>Calories</th><th>Protein</th><th>Weight</th><th>Water</th><th>Sleep</th><th>Workouts</th><th>Verified labs</th></tr></thead><tbody>{points.map((point) => <tr key={point.date}><td>{point.date}</td><td>{point.nutrients.energy?.toFixed(0) ?? "—"}</td><td>{point.nutrients.protein?.toFixed(1) ?? "—"}</td><td>{point.weightKg?.toFixed(1) ?? "—"}</td><td>{point.waterMl}</td><td>{point.sleepHours?.toFixed(1) ?? "—"}</td><td>{point.workouts}</td><td>{point.verifiedLabs}</td></tr>)}</tbody></table></div></details>
+    {targets?.amounts.length ? <details className="card"><summary className="cursor-pointer font-semibold">Target progress visualization</summary><div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{targets.amounts.map(({ nutrient, target }) => { const amounts = points.flatMap(({ nutrients }) => nutrients[nutrient.code] === undefined ? [] : [nutrients[nutrient.code]]); const mean = average(amounts); const targetValue = target?.toNumber() ?? null; const percent = mean !== null && targetValue && targetValue > 0 ? Math.min(100, mean / targetValue * 100) : null; return <div key={nutrient.code}><div className="flex justify-between gap-2 text-sm"><span>{nutrient.name}</span><span>{percent === null ? "No data" : `${Math.round(percent)}%`}</span></div><div className="mt-1 h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={`${nutrient.name} target progress`} aria-valuenow={percent ?? undefined} aria-valuemin={0} aria-valuemax={100}><div className="h-full rounded-full bg-primary" style={{ width: `${percent ?? 0}%` }} /></div></div>; })}</div></details> : null}
   </main>;
 }

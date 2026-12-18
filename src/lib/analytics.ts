@@ -17,8 +17,11 @@ export type AnalyticsPoint = {
 
 const key = (date: Date) => date.toISOString().slice(0, 10);
 
-export async function healthAnalytics(userId: string, period: AnalyticsPeriod, ending = new Date()): Promise<AnalyticsPoint[]> {
-  const { start, end, days } = analyticsRange(period, ending);
+export async function healthAnalytics(userId: string, period: AnalyticsPeriod, ending = new Date(), customRange?: { start: Date; end: Date }): Promise<AnalyticsPoint[]> {
+  const range = customRange ?? analyticsRange(period, ending);
+  const start = range.start;
+  const end = range.end;
+  const days = Math.min(366, Math.max(1, Math.floor((end.getTime() - start.getTime()) / 86_400_000) + 1));
   const prisma = database();
   const calendarRange = { gte: start, lte: end };
   const timestampRange = { gte: start, lt: new Date(end.getTime() + 86_400_000) };

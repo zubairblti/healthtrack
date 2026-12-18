@@ -5,6 +5,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth/session";
 import { dashboardData } from "@/lib/dashboard";
 import { BmiMeter } from "@/components/bmi-meter";
+import { DashboardCharts, NutritionProgress } from "@/components/dashboard-charts";
 
 async function Dashboard() {
   const user = await requireUser();
@@ -38,9 +39,11 @@ async function Dashboard() {
           {data.health.history.length > 1 ? <WeightTrend history={data.health.history} /> :
             <p className="text-sm">Record at least two weigh-ins to see your progress. <Link href="/profile" className="underline">Update measurements</Link></p>}
         </section>
+        <DashboardCharts points={data.trends} />
+        <NutritionProgress consumption={data.consumption} />
         <div className="grid gap-5 lg:grid-cols-2">
           <BmiMeter bmi={data.health.estimates.bmi} category={data.health.estimates.bmiCategory} />
-          <section className="rounded-2xl border border-[#dbe8e2] bg-white p-6">
+          <section className="card">
             <h2 className="text-lg font-semibold">Your measurements</h2>
             <dl className="mt-3 grid gap-2 text-sm">
               <div><dt className="inline font-medium">Current weight: </dt><dd className="inline">{data.health.inputs.weightKg === null ? "Unavailable" : `${data.health.inputs.weightKg} kg`}</dd></div>
@@ -49,7 +52,7 @@ async function Dashboard() {
               <div><dt className="inline font-medium">Maintenance estimate: </dt><dd className="inline">{data.health.estimates.maintenanceKcal === null ? "Unavailable" : `${Math.round(data.health.estimates.maintenanceKcal)} kcal/day`}</dd></div>
             </dl>
           </section>
-          <section className="rounded-2xl border border-[#dbe8e2] bg-white p-6">
+          <section className="card">
             <h2 className="text-lg font-semibold">Food diary today</h2>
             <dl className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
               {data.consumption.map(({ code, known, partial, target }) => (
@@ -61,7 +64,7 @@ async function Dashboard() {
               ))}
             </dl>
           </section>
-          <section className="rounded-2xl border border-[#dbe8e2] bg-white p-6">
+          <section className="card">
             <h2 className="text-lg font-semibold">Lifestyle</h2>
             <dl className="mt-3 grid gap-2 text-sm">
               <div><dt className="inline font-medium">Water today: </dt><dd className="inline">{data.waterMl === null ? "No entries" : `${data.waterMl} mL`}</dd></div>
@@ -69,7 +72,7 @@ async function Dashboard() {
               <div><dt className="inline font-medium">Latest sleep: </dt><dd className="inline">{data.sleepHours === null ? "No entries" : `${data.sleepHours.toFixed(1)} hours`}</dd></div>
             </dl>
           </section>
-          <section className="rounded-2xl border border-[#dbe8e2] bg-white p-6">
+          <section className="card">
             <h2 className="text-lg font-semibold">Meals planned today</h2>
             {data.plan
               ? <p className="mt-3 text-sm"><Link href={`/diet-planner/${data.plan.planId}`} className="underline underline-offset-4">{data.plan.meals.map(({ name }) => name).join(", ")}</Link>
@@ -77,7 +80,7 @@ async function Dashboard() {
               : <p className="mt-3 text-sm">No active plan for today.</p>}
           </section>
           {data.adherence && <section className="rounded-2xl border border-[#dbe8e2] bg-white p-6"><h2 className="text-lg font-semibold">Plan adherence</h2><dl className="mt-3 grid grid-cols-2 gap-2 text-sm">{data.adherence.nutrients.filter(({ code }) => ["energy", "protein", "carbohydrate", "fat", "fiber"].includes(code)).map(({ code, adherence }) => <div key={code}><dt className="font-medium">{labels[code] ?? code}</dt><dd>{adherence === null ? "Unavailable" : `${Math.round(adherence * 100)}% consumed`}</dd></div>)}</dl></section>}
-          <section className="rounded-2xl border border-[#dbe8e2] bg-white p-6">
+          <section className="card">
             <h2 className="text-lg font-semibold">Medical reports</h2>
             {data.hemoglobin ? <p className="mt-3 text-sm">Latest verified hemoglobin{" "}
               <Link className="underline underline-offset-4" href={`/medical-reports/${data.hemoglobin.reportId}`}>
