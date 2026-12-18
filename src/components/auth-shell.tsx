@@ -4,8 +4,8 @@ import Link from "next/link";
 
 export function AuthShell({ heading, children }: { heading: string; children: ReactNode }) {
   return (
-    <main className="grid min-h-screen place-items-center bg-[#f5f7fa] p-5 text-[#123d35]">
-      <section className="w-full max-w-md rounded-2xl border border-[#dbe8e2] bg-white p-6 shadow-sm sm:p-9">
+    <main className="grid min-h-screen place-items-center bg-background p-5 text-foreground">
+      <section className="w-full max-w-md rounded-2xl border bg-card p-6 text-card-foreground shadow-sm sm:p-9">
         <Link href="/" className="mb-8 inline-flex items-center gap-2 font-semibold">
           <HeartPulse aria-hidden="true" className="size-5" />
           HealthTrack

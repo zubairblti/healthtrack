@@ -66,6 +66,29 @@ test("manages a synthetic account, profile and private report", async ({ page, r
     await page.screenshot({ path: test.info().outputPath("mobile-sidebar.png") });
     await page.keyboard.press("Escape");
     await page.setViewportSize({ width: 1440, height: 900 });
+    for (const route of ["/profile", "/nutrition-targets", "/medical-reports", "/lab-results", "/diet-planner", "/food-diary", "/food-database", "/recipes", "/grocery-list", "/workout-history", "/workout-planner", "/water-tracker", "/sleep-tracker", "/analytics", "/reminders", "/settings"]) {
+      await page.goto(route);
+      await expect(page.locator("main")).toBeVisible();
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);
+      await page.screenshot({ path: test.info().outputPath(`audit-${route.slice(1).replaceAll("/", "-")}-desktop.png`) });
+      await page.setViewportSize({ width: 375, height: 900 });
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+      await page.screenshot({ path: test.info().outputPath(`audit-${route.slice(1).replaceAll("/", "-")}-mobile.png`) });
+      await page.setViewportSize({ width: 1440, height: 900 });
+    }
+    await page.goto("/dashboard");
+    await page.getByRole("button", { name: "Choose theme" }).click();
+    await page.getByRole("menuitem", { name: /Dark/ }).click();
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    await page.screenshot({ path: test.info().outputPath("dashboard-dark.png") });
+    await page.goto("/profile");
+    await page.screenshot({ path: test.info().outputPath("profile-dark.png") });
+    expect(await page.locator("main").evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe("rgb(255, 255, 255)");
+    await page.goto("/dashboard");
+    await page.reload();
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    await page.getByRole("button", { name: "Choose theme" }).click();
+    await page.getByRole("menuitem", { name: /System/ }).click();
 
     const reminder = await prisma.reminder.create({ data: {
       userId: user.id, kind: "custom", title: "Synthetic due reminder",

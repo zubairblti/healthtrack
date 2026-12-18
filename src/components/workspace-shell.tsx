@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Activity, Bell, ChartLine, Dumbbell, HeartPulse, House, Settings, Shield, Utensils } from "lucide-react";
+import { ThemeMenu } from "@/components/theme-menu";
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 
 const sections = [
@@ -46,7 +47,8 @@ export function WorkspaceShell({ name, admin, signOut, children }: { name: strin
       <header className="sticky top-0 z-20 flex min-h-14 items-center gap-3 border-b bg-background px-4 sm:px-6">
         <SidebarTrigger aria-label="Toggle workspace navigation" />
         <span className="font-semibold">HealthTrack</span>
-        <Link href="/reminders" aria-label="Reminders and notifications" className="ml-auto rounded-md p-2 hover:bg-muted"><Bell className="size-5" aria-hidden /></Link>
+        <Link href="/reminders" aria-label="Reminders and notifications" className="ml-auto rounded-md p-2 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><Bell className="size-5" aria-hidden /></Link>
+        <ThemeMenu />
         <details className="relative min-w-0">
           <summary aria-label="Account menu" className="max-w-32 cursor-pointer truncate text-sm font-medium sm:max-w-52">{name}</summary>
           <div className="absolute right-0 top-full mt-3 grid min-w-40 gap-3 rounded-lg border bg-background p-3 shadow-md">

@@ -55,7 +55,7 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: #123d35;
+  --primary: #159b80;
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
@@ -72,7 +72,7 @@
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
+  --radius: 0.75rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -84,11 +84,47 @@
 }
 
 .workspace-page {
-  @apply min-h-screen bg-[#f5f7fa] p-5 text-[#123d35] sm:p-10;
+  @apply min-h-screen bg-background p-5 text-foreground sm:p-8 lg:p-8;
+}
+
+.workspace-page > .mx-auto {
+  max-width: none;
+}
+
+.workspace-page [class~="bg-white"] {
+  background-color: var(--card) !important;
+  color: var(--card-foreground);
+}
+
+.workspace-page [class*="border-[#dbe8e2]"] {
+  border-color: var(--border);
+}
+
+.workspace-page [class*="text-[#415d54]"] {
+  color: var(--muted-foreground);
+}
+
+.workspace-page [class*="bg-[#f5f7fa]"] {
+  background-color: var(--background);
 }
 
 .page-shell {
-  @apply grid min-w-0 gap-4 px-4 py-5 sm:px-6 xl:px-8;
+  @apply mx-auto grid min-w-0 gap-5 px-4 py-5 sm:px-6 lg:px-8;
+  max-width: 1600px;
+}
+
+/* Keep the shared workspace width fluid; individual forms can still opt into a narrower grid. */
+.page-shell > .mx-auto {
+  max-width: none;
+}
+
+.page-shell [class~="bg-white"] {
+  background-color: var(--card) !important;
+  color: var(--card-foreground);
+}
+
+.page-shell [class*="border-[#dbe8e2]"] {
+  border-color: var(--border);
 }
 
 .page-shell h1 {
@@ -100,7 +136,7 @@
 }
 
 .page-shell .card {
-  @apply min-w-0 rounded-xl border bg-card p-4 text-card-foreground shadow-sm;
+  @apply min-w-0 rounded-xl border bg-card p-4 text-card-foreground shadow-sm sm:p-5;
 }
 
 .page-shell table {
@@ -118,8 +154,8 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
+  --primary: #159b80;
+  --primary-foreground: #ffffff;
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
@@ -145,6 +181,21 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+.dark [class~="bg-white"] {
+  background-color: var(--card) !important;
+  color: var(--card-foreground);
+}
+
+.dark [class*="bg-[#e8f5f0]"] {
+  background-color: var(--accent) !important;
+  color: var(--accent-foreground) !important;
+}
+
+.dark [class*="border-[#dbe8e2]"],
+.dark [class*="border-[#9db5ac]"] {
+  border-color: var(--border) !important;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -159,11 +210,11 @@
 .auth-input {
   width: 100%;
   min-height: 2.75rem;
-  border: 1px solid #9db5ac;
+  border: 1px solid var(--input);
   border-radius: 0.5rem;
   padding: 0.5rem 0.75rem;
-  background: #fff;
-  color: #123d35;
+  background: var(--background);
+  color: var(--foreground);
 }
 
 .auth-button {
@@ -173,8 +224,8 @@
   min-height: 2.75rem;
   border-radius: 0.5rem;
   padding: 0.5rem 1rem;
-  background: #123d35;
-  color: #fff;
+  background: var(--primary);
+  color: var(--primary-foreground);
   font-weight: 600;
 }
 
@@ -184,6 +235,6 @@
 
 .auth-input:focus-visible,
 .auth-button:focus-visible {
-  outline: 2px solid #08765f;
+  outline: 2px solid var(--ring);
   outline-offset: 3px;
 }

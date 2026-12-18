@@ -72,14 +72,14 @@ async function Profile() {
   };
 
   return (
-    <main className="workspace-page">
+    <main className="page-shell">
       <div className="mx-auto max-w-4xl">
         <Link href="/dashboard" className="text-sm underline underline-offset-4">Dashboard</Link>
         <header className="my-5">
           <h1 className="text-3xl font-semibold tracking-tight">Health profile</h1>
           {age !== null && <p className="mt-2 text-sm">Age {age}</p>}
         </header>
-        <section className="rounded-2xl border border-[#dbe8e2] bg-white p-5 sm:p-8">
+        <section className="card">
           <ProfileForm initial={initial} activeGoals={goals.map(({ kind }) => kind)} />
         </section>
       </div>

@@ -4,6 +4,7 @@ import { database } from "@/lib/db";
 import { dateKey, summarizeSnapshots } from "@/lib/food/diary-values";
 import { profileEstimates } from "@/lib/health/profile-estimates";
 import { plannedVsConsumed } from "@/lib/nutrition/planned-comparison";
+import { healthAnalytics } from "@/lib/analytics";
 
 export async function dashboardData(userId: string) {
   const prisma = database();
@@ -12,7 +13,7 @@ export async function dashboardData(userId: string) {
   const today = dateKey(zone);
   const day = new Date(today);
   const nearby = new Date(day.getTime() - 86_400_000);
-  const [food, target, water, sleep, workouts, reports, hemoglobin, plan] = await Promise.all([
+  const [food, target, water, sleep, workouts, reports, hemoglobin, plan, trends] = await Promise.all([
     prisma.foodLog.findUnique({
       where: { userId_date: { userId, date: day } },
       select: { items: { select: { nutrientSnapshot: true } } },
@@ -38,6 +39,7 @@ export async function dashboardData(userId: string) {
       where: { day, plan: { userId, status: "ACTIVE" } }, orderBy: { plan: { createdAt: "desc" } },
       select: { planId: true, meals: { select: { name: true }, orderBy: { position: "asc" } } },
     }),
+    healthAnalytics(userId, "week"),
   ]);
 
   const intake = food?.items ?? [];
@@ -50,6 +52,7 @@ export async function dashboardData(userId: string) {
     waterMl: todayWater.length ? todayWater.reduce((sum, { volumeMl }) => sum + volumeMl, 0) : null,
     sleepHours: sleep ? (sleep.wakeTime.getTime() - sleep.bedtime.getTime()) / 3_600_000 : null,
     todayWorkouts: workouts.filter(({ startedAt }) => dateKey(zone, startedAt) === today).length,
+    trends,
     consumption: ["energy", "protein", "carbohydrate", "fat", "fiber"].map((code) => {
       const total = totals.get(code);
       return {

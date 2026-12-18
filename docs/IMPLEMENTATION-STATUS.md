@@ -50,6 +50,13 @@ Budgets, food prices, costs, currencies, market sources, price locations, financ
 
 ## Verification
 
+### Phase B UI checkpoint
+
+- Added persistent light/dark/system theme controls through `next-themes`, shared token refinements, accessible header focus states, and dark-mode-safe dashboard cards. See [PHASE-B-PERFORMANCE-UIUX-REPORT.md](PHASE-B-PERFORMANCE-UIUX-REPORT.md).
+- TypeScript, ESLint, and 25 Vitest tests pass. The production build compiles but its TypeScript worker exits with Windows `spawn EPERM`.
+- Phase B is complete within scope, including the reopened UI/UX defect correction: semantic dark-mode coverage now reaches legacy workspace pages and auth surfaces, profile/content wrappers are fluid, and dashboard chart empty states are corrected. Evidence and root causes are documented in [PHASE-B-PERFORMANCE-UIUX-REPORT.md](PHASE-B-PERFORMANCE-UIUX-REPORT.md).
+- Final verification passed: TypeScript, ESLint, 25 Vitest tests, Prisma validation/status, production build, dependency audit, diff checks, and the final expanded Playwright workflow in 58.8 seconds. Fresh dark Health Profile computed-style and route screenshot evidence is saved under `test-results`.
+
 The dedicated database is verified on port 3307. XAMPP's MariaDB on port 3306 was not modified. Read-only integrity checks and Prisma schema validation pass after migration deployment.
 
 Latest verification: Prisma reports all four migrations applied on port 3307, and the schema is valid. The production build and its TypeScript gate, ESLint, and all 18 Vitest tests pass. The synthetic Playwright workflow reached the notification read-state check and captured the five dashboard widths, mobile drawer, profile, diet planner, and analytics under `test-results`. End-to-end completion, browser loading states, and before-and-after performance measurements remain open.
