@@ -4,12 +4,17 @@ import { currentUser } from "@/lib/auth/session";
 import { healthAnalytics } from "@/lib/analytics";
 import { database } from "@/lib/db";
 import { privateHeaders, privatePdf } from "@/lib/private-response";
+import { plannedVsConsumed } from "@/lib/nutrition/planned-comparison";
 
 const titles = {
   progress: "Health progress",
   nutrition: "Nutrition summary",
   laboratory: "Verified laboratory results",
   lifestyle: "Fitness and lifestyle",
+  daily: "Daily nutrition",
+  weekly: "Weekly nutrition",
+  monthly: "Monthly nutrition",
+  planned: "Planned versus consumed nutrition",
 } as const;
 
 export async function GET(_request: Request, { params }: { params: Promise<{ kind: string }> }) {
@@ -26,7 +31,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ kin
   pdf.text("Last 30 days (UTC) | Personal record summary", 14, 26);
   let columns: string[];
   let rows: string[][];
-  if (kind === "laboratory") {
+  if (kind === "planned") {
+    const plan = await database().dietPlan.findFirst({ where: { userId: user.id, status: "ACTIVE" }, orderBy: { createdAt: "desc" }, select: { id: true, title: true } });
+    const comparison = plan ? await plannedVsConsumed(user.id, plan.id) : null;
+    columns = ["Nutrient", "Planned", "Consumed", "Adherence"];
+    rows = comparison?.nutrients.map((item) => [item.code, item.planned.toFixed(1), item.consumed.toFixed(1), item.adherence == null ? "-" : `${Math.round(item.adherence * 100)}%`]) ?? [];
+  } else if (kind === "laboratory") {
     const since = new Date();
     since.setUTCHours(0, 0, 0, 0);
     since.setUTCDate(since.getUTCDate() - 29);
@@ -42,13 +52,13 @@ export async function GET(_request: Request, { params }: { params: Promise<{ kin
       result.referenceText ?? (result.lowerLimit || result.upperLimit ? `${result.lowerLimit ?? "-"} to ${result.upperLimit ?? "-"}` : "-"),
     ]);
   } else {
-    const points = await healthAnalytics(user.id, "month");
+    const points = await healthAnalytics(user.id, kind === "daily" ? "day" : kind === "weekly" ? "week" : "month");
     const value = (amount: number | null | undefined) => amount == null ? "-" : amount.toFixed(1);
     if (kind === "progress") {
       columns = ["Date", "Weight (kg)", "Waist (cm)", "Hip (cm)", "Body fat (%)"];
       rows = points.filter((point) => point.weightKg !== null || Object.values(point.measurements).some((amount) => amount !== null))
         .map((point) => [point.date, value(point.weightKg), value(point.measurements.waistCm), value(point.measurements.hipCm), value(point.measurements.bodyFatPercent)]);
-    } else if (kind === "nutrition") {
+    } else if (kind === "nutrition" || kind === "daily" || kind === "weekly" || kind === "monthly") {
       columns = ["Date", "Energy (kcal)", "Protein (g)", "Carbs (g)", "Fat (g)", "Recorded gaps"];
       rows = points.filter((point) => Object.keys(point.nutrients).length)
         .map((point) => [point.date, value(point.nutrients.energy), value(point.nutrients.protein), value(point.nutrients.carbohydrate), value(point.nutrients.fat), point.missingNutrients.join(", ") || "-"]);

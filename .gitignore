@@ -52,6 +52,7 @@ next-env.d.ts
 /private/
 /storage/
 /backups/
+/data/usda/
 /public/uploads/
 
 # Database backups

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { planMeals, type PlanningFood } from "../../src/lib/nutrition/meal-planning";
+import { nutrientGapScore, planMeals, type PlanningFood } from "../../src/lib/nutrition/meal-planning";
 
 const foods: PlanningFood[] = [
   { id: "starch", name: "Synthetic starch", group: "starch", nutrientsPer100g: { energy: 180, iron: 1 } },
@@ -22,4 +22,14 @@ it("generates a deterministic week of bounded daily energy", () => {
 it("rejects plans when required nutrient data is missing", () => {
   const missing = foods.map((food) => ({ ...food, nutrientsPer100g: { energy: 200 } }));
   expect(planMeals(missing, targets, 1, 3).error).toMatch(/too few eligible/);
+});
+
+it("distinguishes known nutrient deficits from unavailable data", () => {
+  expect(nutrientGapScore({ iron: 6 }, [
+    { code: "iron", target: 12, limit: 45 },
+    { code: "b12", target: 2.4, limit: null },
+  ])).toEqual([
+    { code: "iron", target: 12, known: 6, coverage: 0.5, deficit: 6 },
+    { code: "b12", target: 2.4, known: null, coverage: null, deficit: null },
+  ]);
 });

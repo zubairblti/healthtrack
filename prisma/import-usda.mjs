@@ -30,12 +30,34 @@ const sourceName = "USDA FoodData Central SR Legacy (2018)";
 const singlePlantFoods = new Set([168893, 168935, 172421, 173757, 175194, 168463, 170438, 169910, 173944, 170567]);
 const measures = new Set(["g", "kg", "ml", "cup", "tbsp", "tsp", "piece", "serving", "bowl", "plate", "large", "medium", "small", "slice"]);
 
-const input = process.argv[2];
+const dryRun = process.argv.includes("--dry-run");
+const expand = process.argv.includes("--expand");
+const input = process.argv.slice(2).find((value) => !value.startsWith("--"));
 if (!input) throw new Error("Pass the official extracted SR Legacy JSON file as an argument");
 const { SRLegacyFoods } = JSON.parse(await readFile(input, "utf8"));
 if (!Array.isArray(SRLegacyFoods)) throw new Error("Expected the official SR Legacy JSON format");
-const foods = SRLegacyFoods.filter(({ fdcId }) => selection.has(fdcId));
-if (foods.length !== selection.size) throw new Error("One or more curated USDA food records are missing");
+const classify = (food) => {
+  const text = `${food.foodCategory?.description ?? ""} ${food.description}`.toLowerCase();
+  if (/beverage|drink|coffee|tea|juice/.test(text)) return "beverages";
+  if (/oil|shortening|margarine/.test(text)) return "oils";
+  if (/fish|seafood|salmon|tuna|shrimp|prawn/.test(text)) return "seafood";
+  if (/egg/.test(text)) return "eggs";
+  if (/milk|cheese|yogurt|yoghurt|dairy|cream|butter/.test(text)) return "dairy";
+  if (/beef|pork|lamb|mutton|goat|chicken|turkey|meat|veal/.test(text)) return "meat";
+  if (/nut|seed/.test(text)) return "nuts-and-seeds";
+  if (/bean|lentil|chickpea|pea|legume/.test(text)) return "legumes";
+  if (/fruit|apple|banana|mango|orange|berry|grape/.test(text)) return "fruit";
+  if (/vegetable|carrot|spinach|potato|tomato|onion|pepper|cabbage/.test(text)) return "vegetables";
+  if (/bread|cereal|grain|flour|rice|wheat|oat|barley|pasta|biscuit/.test(text)) return "grains";
+  return null;
+};
+const curated = SRLegacyFoods.filter(({ fdcId }) => selection.has(fdcId));
+const expanded = expand ? SRLegacyFoods.filter((food) => classify(food)).filter((food) => {
+  const codes = new Set(food.foodNutrients?.map(({ nutrient }) => nutrient.id).filter(Number.isInteger));
+  return codes.has(1008) && codes.has(1003) && codes.has(1004) && codes.has(1005) && (food.foodPortions ?? []).some(({ gramWeight }) => Number.isFinite(gramWeight) && gramWeight > 0);
+}).slice(0, 350) : curated;
+const foods = [...new Map(expanded.map((food) => [food.fdcId, food])).values()];
+if (!expand && foods.length !== selection.size) throw new Error("One or more curated USDA food records are missing");
 
 const url = new URL(process.env.DATABASE_URL ?? "");
 if (url.protocol !== "mysql:" || !url.username || !url.password || url.pathname.length < 2) {
@@ -48,6 +70,7 @@ const prisma = new PrismaClient({
 });
 
 try {
+  const before = await prisma.foodItem.count({ where: { ownerId: null } });
   const [nutrients, categories] = await Promise.all([
     prisma.nutrient.findMany({ select: { id: true, code: true, unit: true } }),
     prisma.foodCategory.findMany({ select: { id: true, slug: true } }),
@@ -55,8 +78,10 @@ try {
   const nutrientByCode = new Map(nutrients.map((item) => [item.code, item]));
   const categoryBySlug = new Map(categories.map((item) => [item.slug, item.id]));
 
+  let nutrientRecords = 0;
+  let servingRecords = 0;
   for (const food of foods) {
-    const categoryId = categoryBySlug.get(selection.get(food.fdcId));
+    const categoryId = categoryBySlug.get(expand ? classify(food) : selection.get(food.fdcId));
     if (!categoryId) throw new Error("Seed food categories before importing USDA records");
     const sourceKey = String(food.fdcId);
     const sourceUrl = `https://fdc.nal.usda.gov/food-details/${food.fdcId}/nutrients`;
@@ -81,6 +106,11 @@ try {
       portions.set(label, { label, unit: measures.has(token) ? token : "serving", quantity, grams: portion.gramWeight, source: sourceUrl });
     }
 
+    if (dryRun) {
+      nutrientRecords += rows.size;
+      servingRecords += portions.size;
+      continue;
+    }
     await prisma.$transaction(async (tx) => {
       const imported = await tx.foodItem.upsert({
         where: { sourceName_sourceKey: { sourceName, sourceKey } },
@@ -90,9 +120,12 @@ try {
       });
       await tx.foodNutrient.createMany({ data: [...rows.values()].map((row) => ({ foodId: imported.id, ...row })), skipDuplicates: true });
       await tx.foodServing.createMany({ data: [...portions.values()].map((row) => ({ foodId: imported.id, ...row })), skipDuplicates: true });
+      nutrientRecords += rows.size;
+      servingRecords += portions.size;
     });
   }
-  console.log(`Imported or verified ${foods.length} USDA public food records.`);
+  const after = await prisma.foodItem.count({ where: { ownerId: null } });
+  console.log(`${dryRun ? "Dry run validated" : "Imported or verified"} ${foods.length} USDA public food records, ${nutrientRecords} nutrient rows and ${servingRecords} serving rows. Shared food count: ${before} -> ${after}.`);
 } finally {
   await prisma.$disconnect();
 }

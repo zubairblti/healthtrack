@@ -6,13 +6,14 @@ import { requireUser } from "@/lib/auth/session";
 import { database } from "@/lib/db";
 import { nextReminderTime } from "@/lib/reminders";
 
-const reminderInput = z.object({ title: z.string().trim().min(1).max(180), kind: z.enum(["water", "meal", "workout", "medication", "custom"]), due: z.string().datetime().optional() });
+const reminderInput = z.object({ title: z.string().trim().min(1).max(180), kind: z.enum(["water", "meal", "workout", "medication", "custom"]), due: z.string().datetime().optional(), frequency: z.enum(["once", "daily", "weekly"]).default("once") });
 
 export async function createReminder(form: FormData) {
   const user = await requireUser();
-  const parsed = reminderInput.safeParse({ title: form.get("title"), kind: form.get("kind"), due: form.get("due") || undefined });
+  const parsed = reminderInput.safeParse({ title: form.get("title"), kind: form.get("kind"), due: form.get("due") || undefined, frequency: form.get("frequency") || "once" });
   if (!parsed.success) return;
-  await database().reminder.create({ data: { userId: user.id, title: parsed.data.title, kind: parsed.data.kind, timeZone: "Asia/Karachi", nextDueAt: parsed.data.due ? new Date(parsed.data.due) : null, recurrence: { frequency: "once" } } });
+  const preferences = await database().userPreferences.findUnique({ where: { userId: user.id }, select: { timeZone: true } });
+  await database().reminder.create({ data: { userId: user.id, title: parsed.data.title, kind: parsed.data.kind, timeZone: preferences?.timeZone ?? "Asia/Karachi", nextDueAt: parsed.data.due ? new Date(parsed.data.due) : null, recurrence: { frequency: parsed.data.frequency } } });
   redirect("/reminders");
 }
 

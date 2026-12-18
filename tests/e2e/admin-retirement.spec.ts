@@ -1,0 +1,3 @@
+import { test, expect } from "./admin-fixture";
+test.skip(process.env.HEALTHTRACK_E2E !== "1", "Requires E2E");
+test("administrator retires and restores a catalog record", async ({ adminPage, prisma }) => { await adminPage.goto("/admin"); await adminPage.getByRole("button",{name:"Retire record"}).first().click(); await expect(adminPage.getByRole("button",{name:"Restore record"}).first()).toBeVisible(); await adminPage.getByRole("button",{name:"Restore record"}).first().click(); await expect(adminPage.getByRole("button",{name:"Retire record"}).first()).toBeVisible(); await expect.poll(()=>prisma.foodItem.count({where:{retiredAt:null}})).toBeGreaterThan(0); });

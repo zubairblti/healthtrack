@@ -15,6 +15,19 @@ type Portion = {
 };
 type Meal = { items: Portion[]; nutrients: Record<string, number> };
 
+export function nutrientGapScore(totals: Record<string, number>, targets: Target[]) {
+  return targets.map(({ code, target }) => {
+    const known = totals[code];
+    return {
+      code,
+      target,
+      known: known ?? null,
+      coverage: known === undefined || target <= 0 ? null : known / target,
+      deficit: known === undefined ? null : Math.max(0, target - known),
+    };
+  });
+}
+
 function accumulate(totals: Record<string, number>, addition: Record<string, number>) {
   for (const [code, amount] of Object.entries(addition)) totals[code] = (totals[code] ?? 0) + amount;
 }
@@ -107,8 +120,7 @@ export function planMeals(foods: PlanningFood[], targets: Target[], days: number
     result.push({
       meals,
       totals,
-      gaps: targets.filter(({ code, target }) => (totals[code] ?? 0) < target * 0.9)
-        .map(({ code, target }) => ({ code, known: totals[code] ?? null, target })),
+      gaps: nutrientGapScore(totals, targets).filter(({ coverage }) => coverage !== null && coverage < 0.9),
     });
   }
   return { days: result } as const;

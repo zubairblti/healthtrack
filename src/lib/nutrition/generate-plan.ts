@@ -8,6 +8,7 @@ import { calculationVersion } from "@/lib/health/calculations";
 import { nutritionRuleVersion } from "./adult-rules";
 import { planMeals, type PlanningFood } from "./meal-planning";
 import { eligibleNutritionTargets } from "./targets";
+import { medicalNutritionGuidance, medicalNutritionRuleVersion } from "@/lib/medical/nutrition-rules";
 
 const groups: Record<string, PlanningFood["group"]> = {
   grains: "starch", legumes: "protein", eggs: "protein", meat: "protein", seafood: "protein", dairy: "protein",
@@ -29,18 +30,17 @@ export async function generateDietPlan(userId: string, days: 1 | 7): Promise<{ i
       where: { id: userId },
       select: {
         preferences: true,
-        allergies: { select: { id: true }, take: 1 },
+        allergies: { select: { name: true } },
         reports: { where: { results: { some: { status: "VERIFIED", numericValue: { not: null } } } }, orderBy: { reportDate: "desc" }, take: 5, select: { reportDate: true, results: { where: { status: "VERIFIED", numericValue: { not: null } }, select: { numericValue: true, unit: true, definition: { select: { code: true, name: true } } } } } },
       },
     }),
   ]);
   const current = eligibleNutritionTargets(report);
   if (!current) return { error: "Complete an eligible health profile before generating a diet plan." } as const;
-  if (account.allergies.length) {
-    return { error: "Automatic meal planning is unavailable when allergies or intolerances are recorded and safe ingredient data has not been verified." } as const;
-  }
+  const forbidden = account.allergies.map(({ name }) => name.toLowerCase());
   const preference = account.preferences;
   const verifiedLabContext = account.reports.flatMap((report) => report.results.map((result) => result.definition ? ({ code: result.definition.code, name: result.definition.name, value: result.numericValue?.toNumber() ?? null, unit: result.unit, reportDate: report.reportDate.toISOString().slice(0, 10) }) : null)).filter((value): value is NonNullable<typeof value> => value !== null);
+  const guidance = medicalNutritionGuidance(verifiedLabContext);
   const mealsPerDay = preference?.mealsPerDay ?? 3;
 
   const foods = await prisma.foodItem.findMany({
@@ -56,6 +56,8 @@ export async function generateDietPlan(userId: string, days: 1 | 7): Promise<{ i
     ? preference.dislikedFoods.flatMap((value) => typeof value === "string" ? [value.toLowerCase()] : []) : [];
   const eligible = foods.flatMap((food): PlanningFood[] => {
     const tags = Array.isArray(food.dietaryTags) ? food.dietaryTags : [];
+    const allergenTags = Array.isArray(food.allergenTags) ? food.allergenTags.filter((tag): tag is string => typeof tag === "string").map((tag) => tag.toLowerCase()) : [];
+    if (forbidden.length && (!allergenTags.length || forbidden.some((name) => allergenTags.some((tag) => name.includes(tag) || tag.includes(name))))) return [];
     if (preference?.halal && !tags.includes("halal")) return [];
     if (["vegan", "vegetarian"].some((type) => preference?.dietPattern === type && !tags.includes(type))) return [];
     if (disliked.some((name) => food.name.toLowerCase().includes(name))) return [];
@@ -73,7 +75,7 @@ export async function generateDietPlan(userId: string, days: 1 | 7): Promise<{ i
     data: {
       title: days === 1 ? "One-day food plan" : "Seven-day food plan", userId, startsOn,
       calculationVersion, ruleVersion: nutritionRuleVersion,
-      constraints: { targets: current, dailyGaps: plan.days.map((day) => day.gaps), verifiedLabContext },
+      constraints: { targets: current, dailyGaps: plan.days.map((day) => day.gaps), verifiedLabContext, medicalGuidance: guidance, medicalNutritionRuleVersion },
       days: { create: plan.days.map((day, offset) => ({
         day: new Date(startsOn.getTime() + offset * 86_400_000),
         meals: { create: day.meals.map((meal, position) => ({

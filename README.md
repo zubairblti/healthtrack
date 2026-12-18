@@ -8,9 +8,11 @@ The platform is designed to operate independently without relying on paid AI API
 
 ## Project Status
 
-**Under development — accounts, profiles, reports, calculations and food catalog**
+**Under development — Phase A/B complete; Phase C functionality is being delivered incrementally**
 
 See the [implementation checklist](docs/IMPLEMENTATION-STATUS.md) for verified workflows and the remaining work.
+
+Phase C operational notes: [functionality report](docs/PHASE-C-FUNCTIONALITY-REPORT.md), [nutrition rules and sources](docs/NUTRITION-RULES-AND-SOURCES.md), [medical nutrition safety](docs/MEDICAL-NUTRITION-SAFETY.md), and [reminder worker setup](docs/REMINDER-WORKER-SETUP.md).
 
 ## Project Objectives
 
@@ -252,7 +254,7 @@ MySQL / MariaDB Database
 | Node.js | v24.20.0 |
 | NPM | 11.19.0 |
 | Git | 2.56.1 |
-| Database Server | Dedicated MariaDB 11.4 LTS on 127.0.0.1:3307 |
+| Database Server | XAMPP MariaDB 10.4.32 on 127.0.0.1:3306 (local development only) |
 | Database Name | healthtrack_db |
 | Development Server | localhost:3000 |
 

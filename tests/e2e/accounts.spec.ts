@@ -5,6 +5,7 @@ import { expect, test } from "@playwright/test";
 import { jsPDF } from "jspdf";
 import { hash } from "bcryptjs";
 import { PrismaClient } from "../../src/generated/prisma/client";
+import { seedSyntheticCatalog } from "./catalog-fixture";
 
 test.skip(process.env.HEALTHTRACK_E2E !== "1", "Requires an explicitly selected local test environment");
 
@@ -12,9 +13,9 @@ test("manages a synthetic account, profile and private report", async ({ page, r
   test.setTimeout(180_000);
   const providers = await page.request.get("/api/auth/providers");
   expect(providers.ok()).toBe(true);
-  const url = new URL(process.env.DATABASE_URL ?? "");
-  if (url.hostname !== "127.0.0.1" || url.port !== "3307" || url.pathname !== "/healthtrack_db") {
-    throw new Error("The account smoke test requires the dedicated local HealthTrack DB");
+  const url = new URL(process.env.E2E_DATABASE_URL ?? "");
+  if (url.hostname !== "127.0.0.1" || url.port !== "3306" || url.pathname !== "/healthtrack_e2e_db") {
+    throw new Error("The account smoke test requires the isolated E2E database");
   }
   const prisma = new PrismaClient({
     adapter: new PrismaMariaDb(databaseOptions(url)),
@@ -22,6 +23,14 @@ test("manages a synthetic account, profile and private report", async ({ page, r
   const email = `smoke-${randomUUID()}@example.invalid`;
   const otherEmail = `smoke-${randomUUID()}@example.invalid`;
   const password = `Synthetic-${randomUUID()}`;
+  const catalog = await seedSyntheticCatalog(prisma, randomUUID().slice(0, 8));
+  await prisma.labTestDefinition.upsert({
+    where: { code: "hemoglobin" },
+    create: { code: "hemoglobin", name: "Hemoglobin", category: "CBC", aliases: ["Hb", "Hgb"] },
+    update: {},
+  });
+  const syntheticEgg = catalog.foods.find(({ name }) => name.startsWith("Synthetic egg"))?.name;
+  if (!syntheticEgg) throw new Error("Synthetic egg fixture missing");
 
   try {
     await page.goto("/dashboard");
@@ -83,7 +92,7 @@ test("manages a synthetic account, profile and private report", async ({ page, r
     await page.screenshot({ path: test.info().outputPath("dashboard-dark.png") });
     await page.goto("/profile");
     await page.screenshot({ path: test.info().outputPath("profile-dark.png") });
-    expect(await page.locator("main").evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe("rgb(255, 255, 255)");
+    expect(await page.locator("main").first().evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe("rgb(255, 255, 255)");
     await page.goto("/dashboard");
     await page.reload();
     await expect(page.locator("html")).toHaveClass(/dark/);
@@ -149,14 +158,13 @@ test("manages a synthetic account, profile and private report", async ({ page, r
     expect(await prisma.nutritionTarget.count({ where: { userId: user.id } })).toBe(1);
     await navigation.getByRole("link", { name: "Dashboard" }).click();
     await page.getByRole("link", { name: "Food database" }).click();
-    await page.getByLabel("Search foods").fill("hard-boiled");
+    await page.getByLabel("Search foods").fill("Synthetic egg");
     await page.getByRole("button", { name: "Search" }).click();
-    await page.getByRole("link", { name: "Egg, whole, cooked, hard-boiled" }).click();
-    await expect(page.getByRole("link", { name: "View original USDA record" })).toBeVisible();
+    await page.getByRole("link", { name: syntheticEgg, exact: true }).click();
     await page.goto("/recipes");
     await page.getByText("Create a recipe", { exact: true }).click();
     await page.getByLabel("Recipe name").fill("Synthetic egg recipe");
-    await page.getByRole("combobox", { name: /^Ingredient/ }).selectOption({ label: "Egg, whole, cooked, hard-boiled" });
+    await page.getByRole("combobox", { name: /^Ingredient/ }).selectOption({ label: syntheticEgg });
     await page.getByLabel("Quantity", { exact: true }).fill("100");
     await page.getByRole("button", { name: "Save recipe" }).click();
     await expect(page.getByRole("heading", { name: "Synthetic egg recipe" })).toBeVisible();
@@ -186,7 +194,8 @@ test("manages a synthetic account, profile and private report", async ({ page, r
     await page.goto("/diet-planner");
     await page.getByRole("combobox", { name: /^Plan length/ }).selectOption("1");
     await page.getByRole("button", { name: "Generate and save plan" }).click();
-    await expect(page.getByRole("alert").filter({ hasText: "allergies or intolerances" })).toBeVisible();
+    await expect(page.getByRole("alert").filter({ hasText: "There are too few eligible foods with the serving and nutrient data required by your constraints." })).toBeVisible();
+    expect(await prisma.dietPlan.count({ where: { userId: user.id } })).toBe(0);
     await page.goto("/profile");
     await page.getByRole("button", { name: "Diet and food preferences" }).click();
     await page.getByLabel("Food allergies (one per line)").fill("");
@@ -194,9 +203,10 @@ test("manages a synthetic account, profile and private report", async ({ page, r
     await page.getByRole("button", { name: "Save health profile" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await navigation.getByRole("link", { name: "Diet planner" }).click();
-    await page.getByRole("combobox", { name: /^Plan length/ }).selectOption("1");
+    await page.getByRole("combobox", { name: /^Plan length/ }).selectOption("7");
     await page.getByRole("button", { name: "Generate and save plan" }).click();
-    await expect(page.getByRole("heading", { name: "One-day food plan" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Seven-day food plan" })).toBeVisible();
+    expect(await prisma.dietPlanDay.count({ where: { plan: { userId: user.id } } })).toBe(7);
     const planUrl = page.url();
     await page.getByRole("button", { name: "Mark consumed" }).first().click();
     await expect(page.getByRole("heading", { name: "Food diary" })).toBeVisible();
@@ -370,11 +380,12 @@ test("manages a synthetic account, profile and private report", async ({ page, r
       ),
     ) : [];
     try {
-      await prisma.$transaction([
+    await prisma.$transaction([
         prisma.auditLog.deleteMany({ where: { actor: { email: { in: testEmails } } } }),
         prisma.user.deleteMany({ where: { email: { in: testEmails } } }),
         prisma.authRateLimit.deleteMany({ where: { key: { in: keys } } }),
       ]);
+    await catalog.cleanup();
     } finally {
       await prisma.$disconnect();
     }

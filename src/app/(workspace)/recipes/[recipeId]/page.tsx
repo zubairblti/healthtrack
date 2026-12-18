@@ -14,7 +14,7 @@ async function Recipe({ params }: Pick<PageProps<"/recipes/[recipeId]">, "params
   const { recipeId } = await params;
   const prisma = database();
   const recipe = await prisma.recipe.findFirst({
-    where: { id: recipeId, OR: [{ ownerId: user.id }, { ownerId: null }] },
+    where: { id: recipeId, retiredAt: null, OR: [{ ownerId: user.id }, { ownerId: null }] },
     include: {
       ingredients: {
         orderBy: { position: "asc" },

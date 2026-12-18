@@ -1,0 +1,14 @@
+{
+  "source": { "name": "Authoritative source", "url": "https://example.org/source" },
+  "foods": [
+    {
+      "sourceKey": "source-id",
+      "name": "Food description and preparation",
+      "category": "eggs",
+      "sourceUrl": "https://example.org/source-id",
+      "allergenTags": ["egg"],
+      "nutrients": [{ "code": "energy", "unit": "kcal", "per100g": "<required numeric source value>" }],
+      "servings": [{ "label": "one piece", "unit": "piece", "quantity": "<required quantity>", "grams": "<required grams>" }]
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+import { test, expect } from "./admin-fixture";
+test.skip(process.env.HEALTHTRACK_E2E !== "1", "Requires E2E");
+test("administrator rejects invalid import in dry run", async ({ adminPage }) => { await adminPage.goto("/admin"); const form=adminPage.getByLabel("Import verified foods"); await form.locator("input[type=file]").setInputFiles({name:"invalid.json",mimeType:"application/json",buffer:Buffer.from('{"source":{},"foods":[]}')}); await form.getByRole("checkbox",{name:"Validate only (dry run)"}).check(); await form.getByRole("button",{name:"Validate or import"}).click(); await expect(adminPage.getByRole("status")).toContainText(/invalid|validation failed/i); });

@@ -1,0 +1,2 @@
+sourceName,sourceUrl,sourceKey,name,category,sourceUrl,nutrients,servings,allergenTags
+Authoritative source,https://example.org/source,source-id,Food description and preparation,eggs,https://example.org/source-id,"[{""code"":""energy"",""unit"":""kcal"",""per100g"":""<required numeric source value>""}]","[{""label"":""one piece"",""unit"":""piece"",""quantity"":""<required quantity>"",""grams"":""<required grams>""}]","[""egg""]"

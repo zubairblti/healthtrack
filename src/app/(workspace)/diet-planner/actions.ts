@@ -39,9 +39,13 @@ export async function substitutePlanFood(itemId: string, form: FormData) {
   const user = await requireUser();
   const foodId = String(form.get("foodId") ?? "");
   const prisma = database();
+  const allergy = await prisma.allergy.findMany({ where: { userId: user.id }, select: { name: true } });
   const item = await prisma.dietMealItem.findFirst({ where: { id: itemId, meal: { day: { plan: { userId: user.id, status: "ACTIVE" } } } }, select: { id: true, grams: true, meal: { select: { day: { select: { planId: true } } } } } });
   const food = await prisma.foodItem.findFirst({ where: { ...visibleFoods(user.id), id: foodId }, include: { nutrients: { include: { nutrient: { select: { code: true } } } } } });
   if (!item || !food || !item.grams) return;
+  const forbidden = allergy.map(({ name }) => name.toLowerCase());
+  const allergenTags = Array.isArray(food.allergenTags) ? food.allergenTags.filter((tag): tag is string => typeof tag === "string").map((tag) => tag.toLowerCase()) : [];
+  if (forbidden.length && (!allergenTags.length || forbidden.some((name) => allergenTags.some((tag) => name.includes(tag) || tag.includes(name))))) return;
   const snapshot = Object.fromEntries(food.nutrients.map(({ nutrient, per100g }) => [nutrient.code, per100g.toNumber() * item.grams!.toNumber() / 100]));
   await prisma.dietMealItem.update({ where: { id: item.id }, data: { foodId: food.id, recipeId: null, itemName: food.name, nutrientSnapshot: snapshot, explanation: "User-selected substitute from the verified accessible food catalog." } });
   redirect(`/diet-planner/${item.meal.day.planId}`);

@@ -15,7 +15,7 @@ async function Recipes() {
       select: { id: true, name: true, servings: { select: { id: true, label: true } } },
     }),
     prisma.recipe.findMany({
-      where: { OR: [{ ownerId: user.id }, { ownerId: null }] }, orderBy: { name: "asc" },
+      where: { retiredAt: null, OR: [{ ownerId: user.id }, { ownerId: null }] }, orderBy: { name: "asc" },
       select: { id: true, name: true, servings: true, cookingMinutes: true },
     }),
   ]);

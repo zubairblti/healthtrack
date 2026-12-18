@@ -50,7 +50,7 @@ export async function logConsumption(_previous: { message: string }, form: FormD
 
     if (values.unit !== "serving" || Number(values.quantity) > 100) return false;
     const recipe = await tx.recipe.findFirst({
-      where: { id, OR: [{ ownerId: user.id }, { ownerId: null }] },
+      where: { id, retiredAt: null, OR: [{ ownerId: user.id }, { ownerId: null }] },
       include: { ingredients: { include: { food: { include: { nutrients: { include: { nutrient: { select: { code: true } } } } } } } } },
     });
     if (!recipe) return false;

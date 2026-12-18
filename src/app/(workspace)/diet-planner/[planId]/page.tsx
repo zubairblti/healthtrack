@@ -12,6 +12,7 @@ const details = z.object({
   targets: z.array(z.object({ code: z.string(), target: z.number() })),
   dailyGaps: z.array(z.array(z.object({ code: z.string(), target: z.number(), known: z.number().nullable() }))),
   verifiedLabContext: z.array(z.object({ code: z.string(), name: z.string(), value: z.number().nullable(), unit: z.string().nullable(), reportDate: z.string() })).default([]),
+  medicalGuidance: z.array(z.object({ ruleId: z.string(), marker: z.string(), explanation: z.string(), reference: z.string(), limitation: z.string() })).default([]),
 });
 
 async function DietPlan({ params }: Pick<PageProps<"/diet-planner/[planId]">, "params">) {

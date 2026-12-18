@@ -38,6 +38,10 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         <Link prefetch={false} download className="underline" href="/api/account/reports/nutrition">Nutrition summary PDF</Link>
         <Link prefetch={false} download className="underline" href="/api/account/reports/laboratory">Laboratory results PDF</Link>
         <Link prefetch={false} download className="underline" href="/api/account/reports/lifestyle">Fitness and lifestyle PDF</Link>
+        <Link prefetch={false} download className="underline" href="/api/account/reports/daily">Daily nutrition PDF</Link>
+        <Link prefetch={false} download className="underline" href="/api/account/reports/weekly">Weekly nutrition PDF</Link>
+        <Link prefetch={false} download className="underline" href="/api/account/reports/monthly">Monthly nutrition PDF</Link>
+        <Link prefetch={false} download className="underline" href="/api/account/reports/planned">Planned vs consumed PDF</Link>
       </div>
     </section>
     <section className="grid gap-4 sm:grid-cols-3"><div className="card"><h2>Average water</h2><p>{water === null ? "No data" : `${Math.round(water)} mL/day`}</p></div><div className="card"><h2>Average sleep</h2><p>{sleep === null ? "No data" : `${sleep.toFixed(1)} hours`}</p></div><div className="card"><h2>Workouts</h2><p>{workouts}</p></div></section>

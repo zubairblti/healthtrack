@@ -14,7 +14,7 @@ async function FoodDatabase({ searchParams }: Pick<PageProps<"/food-database">, 
   const prisma = database();
   const [foods, categories, nutrients] = await Promise.all([
     prisma.foodItem.findMany({
-      where: { ...visibleFoods(user.id), categoryId, name: name ? { contains: name } : undefined },
+      where: { ...visibleFoods(user.id), categoryId, ...(name ? { OR: [{ name: { contains: name } }, { aliases: { some: { value: { contains: name } } } }] } : {}) },
       select: { id: true, name: true, ownerId: true, sourceName: true, category: { select: { name: true } } },
       orderBy: [{ name: "asc" }, { id: "asc" }], take: 60,
     }),

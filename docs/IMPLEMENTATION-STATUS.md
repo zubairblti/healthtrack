@@ -2,6 +2,23 @@
 
 ## Completed
 
+### Phase C checkpoint
+
+- The isolated user workflow, all nine focused administrator specs, the broad administrator workflow, and the sequential regression have passed. The fresh-build combined run reported 12/12. The original 28-section reconciliation and service retirement remain open. See the Phase C report for coverage limits and the audit follow-up.
+
+- Port-3306 cutover checkpoint: HealthTrack runtime and migration configuration now use XAMPP MariaDB 10.4.32 on `127.0.0.1:3306`; `healthtrack_e2e_db` is isolated on the same server. The preserved 3307 service remains enabled for rollback until browser acceptance closes.
+
+- Latest checkpoint: shared recipe metadata and ingredient controls are connected to `/admin`, with verified serving selection, quantity-to-gram calculation, audited mutations, and elevated Windows verification passing.
+- Final-blocker checkpoint: shared recipe lifecycle migration `20261218130000_shared_recipe_lifecycle` is applied on port 3307; admin create/edit/ingredient/retire/restore controls are connected and retired shared recipes are excluded from active recipe and diary flows. USDA SR Legacy JSON import dry-run and import validated/imported 18 curated foods, 537 nutrient rows, and 46 measured serving rows; shared-food count remained 18 to 18 on the idempotent import.
+- Catalog expansion checkpoint: `prisma/import-usda.mjs --expand` dry-run and import selected 350 distinct USDA SR Legacy records and increased shared foods from 18 to 368, with 9,845 nutrient rows and 639 measured serving rows. The latest production build and existing authenticated Playwright workflow passed; separate admin/import/lifecycle E2E specifications remain outstanding and are not claimed complete.
+- Acceptance checkpoint: nutrition regression coverage passes 17 files/33 tests. The administrator Playwright spec is present; diagnosis confirms category commit/readback succeeds, but the next sequential server-action interaction stalls in the browser. Administrator browser workflows are not marked passed.
+- Administrator blocker checkpoint: Chromium rejected the admin form patterns under `v` regex semantics; escaping the hyphen fixed the hydration error. The minimal sequential category→nutrient Playwright regression passes in 4.3 seconds. The broad administrator workflow remains unclaimed pending a clean rerun of its later alias/navigation coverage.
+- Final acceptance checkpoint: all HTML pattern attributes were audited; only the admin slug/code patterns required escaping. The minimal sequential admin regression passes. The broad admin workflow and final user rerun were not both completed in the final execution window, so Phase C remains open and no unsupported closure claim is made.
+
+- Administrator catalog now supports server-authorized search, pagination, safe retirement and audited restoration at `/admin`.
+- Reminder creation stores the authenticated user time zone and supports once/daily/weekly recurrence. `npm run reminders:process` provides a transactional one-shot due-reminder worker with duplicate protection. See [REMINDER-WORKER-SETUP.md](REMINDER-WORKER-SETUP.md).
+- Phase C safety and source documentation is in [PHASE-C-FUNCTIONALITY-REPORT.md](PHASE-C-FUNCTIONALITY-REPORT.md), [NUTRITION-RULES-AND-SOURCES.md](NUTRITION-RULES-AND-SOURCES.md), and [MEDICAL-NUTRITION-SAFETY.md](MEDICAL-NUTRITION-SAFETY.md).
+
 - Health profile, measurements, goals, medical reports, laboratory results, allergies, conditions and medications.
 - Nutrition targets, food composition, serving conversions, recipes, food diary and planned-versus-consumed summaries.
 - One-day and seven-day plans with ownership checks, portion adjustment, substitution, meal locks, duplication and meal/day regeneration.
@@ -19,6 +36,8 @@
 - Due reminders can now be delivered into the authenticated in-app notification table, with daily/weekly recurrence advancement and one-shot completion logic.
 
 ## Active backlog
+
+- Phase C remains in progress: shared JSON/CSV importer UI, catalog category/nutrient creation, food metadata plus nutrient-value/serving CRUD, allergy-safe alternative ranking/substitution enforcement, daily/weekly/monthly/planned nutrition PDF variants, shared recipe lifecycle management, and the approved Windows scheduler wrapper are implemented. Remaining limitations are broader Pakistani catalog coverage beyond the curated USDA set, active scheduler installation (not authorized), richer micronutrient alternative display, and full cross-module browser coverage. No unsupported functionality is marked complete.
 
 - Phase A fitness, chart and upload pass: shared exercise lookup and creation across workout routes, shared weight chart preparation, and consistent private headers for report upload responses. See the Phase A report for the remaining audit and test checklist.
 
@@ -60,3 +79,4 @@ Budgets, food prices, costs, currencies, market sources, price locations, financ
 The dedicated database is verified on port 3307. XAMPP's MariaDB on port 3306 was not modified. Read-only integrity checks and Prisma schema validation pass after migration deployment.
 
 Latest verification: Prisma reports all four migrations applied on port 3307, and the schema is valid. The production build and its TypeScript gate, ESLint, and all 18 Vitest tests pass. The synthetic Playwright workflow reached the notification read-state check and captured the five dashboard widths, mobile drawer, profile, diet planner, and analytics under `test-results`. End-to-end completion, browser loading states, and before-and-after performance measurements remain open.
+- Phase C latest implementation: added nutrient/serving admin upserts, planned-vs-consumed PDF output, allergen-safe deterministic alternatives, versioned conservative medical guidance for verified lab markers, and explicit optimizer nutrient-gap scoring. Focused tests pass; remaining Phase C limitations are recorded in `docs/PHASE-C-FUNCTIONALITY-REPORT.md`.
