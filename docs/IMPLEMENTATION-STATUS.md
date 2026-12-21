@@ -1,5 +1,17 @@
 # Implementation Status
 
+## Phase C final measured checkpoint — 2026-12-21
+
+See the authoritative 28-item matrix and evidence in [PHASE-C-FUNCTIONALITY-REPORT.md](PHASE-C-FUNCTIONALITY-REPORT.md). Final verification passed: production build, TypeScript, ESLint, Prisma validation/status (six migrations), 17 Vitest files / 33 tests, 12/12 combined Playwright tests against the isolated `healthtrack_e2e_db` on port 3306, npm audit (0 vulnerabilities), and `git diff --check`. The clean combined run showed no audit foreign-key teardown errors.
+
+The runtime count check on `healthtrack_db` at port 3306 measured 368 shared foods, 50 nutrients, 685 servings, 0 recipes, 0 medical reports, and 1 user. This supersedes earlier unverified recipe/report counts in this file. The code supports recipe and medical-report flows; the current main database does not contain those records.
+
+## Database cutover follow-up — 2026-12-21
+
+The preserved port-3307 logical backups confirm the sole recipe and both reports are synthetic smoke-test records. The two approved records for `zubair@martoo.com` have now been reconciled in one transaction on port 3306: the derived summary was regenerated and the original `account.registered` event restored with its exact ID and timestamp. A full 48-model repeatable-read backup and checksum, FK/duplicate verification, and unchanged hashes for the other 46 models are recorded in [PHASE-C-FUNCTIONALITY-REPORT.md](PHASE-C-FUNCTIONALITY-REPORT.md). The original cause remains unknown. Historical Playwright targeted 3307 before strict isolation was committed; current E2E is isolated. The shell remains medium integrity with Administrators deny-only, and authorized live 3307 access is unavailable, so do not stop/disable the old service yet.
+
+All active application, migration, worker, and Playwright configuration targets port 3306. The four schemas there were left intact. Disabling/stopping `HealthTrackMariaDB` remains blocked: Windows returned access denied for both service operations. It remains Running/Automatic, with original files/config/data preserved. Automatic scheduler installation remains pending explicit authorization. No Phase D work started.
+
 ## Completed
 
 ### Phase C checkpoint

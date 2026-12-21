@@ -51,6 +51,7 @@ export const test = base.extend<Fixture>({
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await use(page);
+    await page.waitForLoadState("networkidle");
     await context.close();
     await prisma.auditLog.deleteMany({ where: { actor: { email } } });
     await prisma.user.deleteMany({ where: { email } });
@@ -67,6 +68,7 @@ export const test = base.extend<Fixture>({
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await use(page);
+    await page.waitForLoadState("networkidle");
     await context.close();
     await prisma.user.deleteMany({ where: { email } });
   },

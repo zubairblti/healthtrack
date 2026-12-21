@@ -2,6 +2,10 @@
 
 ## Local installation
 
+### Active HealthTrack configuration (verified 2026-12-21)
+
+HealthTrack uses XAMPP MariaDB at `127.0.0.1:3306`; all active runtime, migration, worker and E2E configuration points there. The isolated browser database is `healthtrack_e2e_db`. The separate `HealthTrackMariaDB` 11.4 installation on port 3307 is rollback-only and retains its original data directory and config. A requested service stop/disable was denied by Windows access control; it remains Running/Automatic pending execution from an administrator session. Do not remove its files or uninstall it.
+
 The local service uses the official MariaDB 11.4.14 Windows x64 ZIP. Verify the vendor's signed checksum manifest with its published signing fingerprint before extracting the archive. The [technical audit](TECHNICAL-AUDIT.md#dedicated-mariadb-verification) records the verified checksum.
 
 | Resource | Value |

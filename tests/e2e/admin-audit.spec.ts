@@ -8,7 +8,7 @@ test("administrator mutations create audit records", async ({ adminPage, prisma,
   await adminPage.goto(`/admin?q=${encodeURIComponent(food.name)}`);
   await adminPage.getByRole("button", { name: "Retire record" }).click();
   await expect.poll(() => prisma.auditLog.count({ where: {
-    actor: { email: `e2e-admin-${suffix}@example.invalid` },
+    actor: { is: { email: `e2e-admin-${suffix}@example.invalid` } },
     action: "admin.food_retired",
     resourceId: food.id,
   } })).toBe(1);
