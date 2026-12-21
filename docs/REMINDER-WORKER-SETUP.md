@@ -17,14 +17,24 @@ $principal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccou
 Register-ScheduledTask -TaskName "HealthTrack Reminders" -Action $action -Trigger $trigger -Principal $principal -Description "HealthTrack one-shot reminder delivery worker"
 ```
 
-Verify, manually run, and remove it with:
+Verify the registered action, working directory, cadence and identity before running it:
 
 ```powershell
-Get-ScheduledTask -TaskName "HealthTrack Reminders"
-Start-ScheduledTask -TaskName "HealthTrack Reminders"
+Get-ScheduledTask -TaskName "HealthTrack Reminders" | Select-Object TaskName,State,Principal,Actions,Triggers
 Get-ScheduledTaskInfo -TaskName "HealthTrack Reminders"
+Start-ScheduledTask -TaskName "HealthTrack Reminders"
+Start-Sleep -Seconds 10
+Get-ScheduledTaskInfo -TaskName "HealthTrack Reminders"
+```
+
+To remove an already approved task:
+
+```powershell
+Stop-ScheduledTask -TaskName "HealthTrack Reminders" -ErrorAction SilentlyContinue
 Unregister-ScheduledTask -TaskName "HealthTrack Reminders" -Confirm:$false
 ```
+
+Do not run registration commands without explicit user approval. Task Scheduler history and `LastTaskResult` show task invocation status; worker output is not persisted by Task Scheduler itself, so an approved deployment should redirect output to a protected log or use centralized monitoring with medical content excluded.
 
 The worker command logs failures per reminder and leaves failed deliveries retryable. Do not register this task unless installation is explicitly authorized.
 

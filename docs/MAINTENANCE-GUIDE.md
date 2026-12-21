@@ -5,6 +5,7 @@
 - Review `npm audit` and supported Node/Next/MariaDB maintenance windows; update dependencies with lockfile review and the complete acceptance suite.
 - Check `/api/health`, service health, disk capacity, database errors, worker failures and authentication throttling without logging credentials or report contents.
 - Monitor backup age, checksums and restore rehearsal results. A successful dump alone is not a recovery test.
+- Schedule backups only through an operator-approved job with encrypted off-machine retention, monitored success/failure, and a documented restore rehearsal cadence. No backup task or schedule is configured here.
 - Review administrator audit entries and access grants. Keep runtime, migration, backup and E2E identities separate.
 - Review OCR failures and user verification rates without retaining raw report text in logs.
 - Remove expired authentication throttles only through an approved retention procedure. No automated cleanup schedule is installed.

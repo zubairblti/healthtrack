@@ -9,6 +9,7 @@ import { maximumReportPixels, reportImagePixels } from "./image-dimensions";
 const maxPages = 12;
 const maxText = 60_000;
 const pdfOptions = {
+  standardFontDataUrl: `${path.join(process.cwd(), "node_modules", "pdfjs-dist", "standard_fonts")}/`,
   useSystemFonts: false, enableXfa: false, useWasm: false,
   stopAtErrors: true, maxImageSize: maximumReportPixels, canvasMaxAreaInBytes: maximumReportPixels * 4,
 };

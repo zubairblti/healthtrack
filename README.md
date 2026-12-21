@@ -12,7 +12,7 @@ The platform is designed to operate independently without relying on paid AI API
 
 See the [Phase D production-readiness report](docs/PHASE-D-PRODUCTION-READINESS-REPORT.md) and [final acceptance checklist](docs/FINAL-ACCEPTANCE-CHECKLIST.md). This repository has not been deployed to production.
 
-Requirements: [master requirements](docs/MASTER-REQUIREMENTS.md), [implementation status](docs/IMPLEMENTATION-STATUS.md), [Phase C report](docs/PHASE-C-FUNCTIONALITY-REPORT.md), [security and privacy](docs/SECURITY-AND-PRIVACY.md), [backup and recovery](docs/BACKUP-AND-RECOVERY.md), and [production deployment](docs/PRODUCTION-DEPLOYMENT-GUIDE.md).
+Requirements: [master requirements](docs/MASTER-REQUIREMENTS.md), [implementation status](docs/IMPLEMENTATION-STATUS.md), [Phase C report](docs/PHASE-C-FUNCTIONALITY-REPORT.md), [manual acceptance checklist](docs/MANUAL-TESTING-CHECKLIST.md), [security and privacy](docs/SECURITY-AND-PRIVACY.md), [backup and recovery](docs/BACKUP-AND-RECOVERY.md), and [production deployment](docs/PRODUCTION-DEPLOYMENT-GUIDE.md).
 
 ## Project Objectives
 
