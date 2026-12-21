@@ -1,5 +1,15 @@
 # Implementation Status
 
+## Phase D final checkpoint — 2026-12-21
+
+The authoritative 29-section result is in [PHASE-D-PRODUCTION-READINESS-REPORT.md](PHASE-D-PRODUCTION-READINESS-REPORT.md); the concise release gate is [FINAL-ACCEPTANCE-CHECKLIST.md](FINAL-ACCEPTANCE-CHECKLIST.md). Phase C product implementation and local acceptance remain complete. Phase D local checks passed: ESLint, TypeScript, fresh production build, 34 Vitest tests, 12/12 Playwright tests on the isolated `healthtrack_e2e_db`, Prisma schema validation, six migrations up to date, high-severity dependency audit and `git diff --check`. Vitest needed a single-worker thread pool because Windows denied worker process spawning; Prisma status succeeded in an authorized process.
+
+Production readiness is **blocked**, not declared complete. A compatible full SQL backup and isolated restore rehearsal are missing; the native dump clients failed before authentication loading `mysql.dll`. Local MariaDB 10.4.32 is development-only/out of community support, and the current Prisma adapter configuration does not set DB TLS. HTTPS ingress, production secrets/mail, monitoring, migration verification and deployment are not configured. `HealthTrackMariaDB` remains Running/Automatic; this process lacked high-integrity administrator permissions and did not stop/disable it. The old data/config/backups remain preserved. No scheduler, database cleanup, deployment, commit or push occurred.
+
+The summary and registration audit event were reconciled earlier under the user’s explicit two-record approval. The transaction snapshot showed no unrelated model changes. The original cause of the prior absence remains unknown. Current Playwright and Vitest DB mutations are guarded to `127.0.0.1:3306/healthtrack_e2e_db`.
+
+Historical checkpoints below record previous project states and may describe old database ports or incomplete features; use the Phase C and Phase D authoritative reports for current acceptance evidence.
+
 ## Phase C final measured checkpoint — 2026-12-21
 
 See the authoritative 28-item matrix and evidence in [PHASE-C-FUNCTIONALITY-REPORT.md](PHASE-C-FUNCTIONALITY-REPORT.md). Final verification passed: production build, TypeScript, ESLint, Prisma validation/status (six migrations), 17 Vitest files / 33 tests, 12/12 combined Playwright tests against the isolated `healthtrack_e2e_db` on port 3306, npm audit (0 vulnerabilities), and `git diff --check`. The clean combined run showed no audit foreign-key teardown errors.

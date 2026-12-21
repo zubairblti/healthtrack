@@ -13,6 +13,14 @@ test("manages a synthetic account, profile and private report", async ({ page, r
   test.setTimeout(180_000);
   const providers = await page.request.get("/api/auth/providers");
   expect(providers.ok()).toBe(true);
+  const health = await page.request.get("/api/health");
+  expect(health.status()).toBe(200);
+  expect(await health.json()).toEqual({ status: "ok" });
+  expect(health.headers()["cache-control"]).toBe("no-store");
+  const loginResponse = await page.request.get("/login");
+  expect(loginResponse.headers()["x-content-type-options"]).toBe("nosniff");
+  expect(loginResponse.headers()["x-frame-options"]).toBe("DENY");
+  expect(loginResponse.headers()["referrer-policy"]).toBe("strict-origin-when-cross-origin");
   const url = new URL(process.env.E2E_DATABASE_URL ?? "");
   if (url.hostname !== "127.0.0.1" || url.port !== "3306" || url.pathname !== "/healthtrack_e2e_db") {
     throw new Error("The account smoke test requires the isolated E2E database");
@@ -168,6 +176,7 @@ test("manages a synthetic account, profile and private report", async ({ page, r
     await page.getByLabel("Quantity", { exact: true }).fill("100");
     await page.getByRole("button", { name: "Save recipe" }).click();
     await expect(page.getByRole("heading", { name: "Synthetic egg recipe" })).toBeVisible();
+    const recipeId = (await prisma.recipe.findFirstOrThrow({ where: { ownerId: user.id, name: "Synthetic egg recipe" }, select: { id: true } })).id;
     await page.goto("/food-diary");
     await page.getByText("Log a food or recipe", { exact: true }).click();
     await page.getByRole("combobox", { name: /^Food or recipe/ }).selectOption({ label: "Synthetic egg recipe" });
@@ -291,6 +300,13 @@ test("manages a synthetic account, profile and private report", async ({ page, r
       await otherPage.getByRole("button", { name: "Sign in" }).click();
       await expect(otherPage.getByRole("heading", { name: "Welcome, Synthetic administrator" })).toBeVisible();
       expect((await other.request.get(new URL(download, page.url()).href)).status()).toBe(404);
+      const planId = new URL(planUrl).pathname.split("/").at(-1);
+      if (!planId) throw new Error("Synthetic plan ID unavailable");
+      expect((await other.request.get(new URL(`/api/diet-plans/${planId}/pdf`, page.url()).href)).status()).toBe(404);
+      await otherPage.goto(new URL(`/diet-planner/${planId}`, page.url()).href);
+      await expect(otherPage.getByRole("heading", { name: "Seven-day food plan" })).toHaveCount(0);
+      await otherPage.goto(new URL(`/recipes/${recipeId}`, page.url()).href);
+      await expect(otherPage.getByRole("heading", { name: "Synthetic egg recipe" })).toHaveCount(0);
     } finally {
       await other.close();
     }

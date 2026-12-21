@@ -8,11 +8,11 @@ The platform is designed to operate independently without relying on paid AI API
 
 ## Project Status
 
-**Under development — Phase A/B complete; Phase C functionality is being delivered incrementally**
+**Phase C functionality is implemented; Phase D local acceptance passed with production blockers documented.**
 
-See the [implementation checklist](docs/IMPLEMENTATION-STATUS.md) for verified workflows and the remaining work.
+See the [Phase D production-readiness report](docs/PHASE-D-PRODUCTION-READINESS-REPORT.md) and [final acceptance checklist](docs/FINAL-ACCEPTANCE-CHECKLIST.md). This repository has not been deployed to production.
 
-Phase C operational notes: [functionality report](docs/PHASE-C-FUNCTIONALITY-REPORT.md), [nutrition rules and sources](docs/NUTRITION-RULES-AND-SOURCES.md), [medical nutrition safety](docs/MEDICAL-NUTRITION-SAFETY.md), and [reminder worker setup](docs/REMINDER-WORKER-SETUP.md).
+Requirements: [master requirements](docs/MASTER-REQUIREMENTS.md), [implementation status](docs/IMPLEMENTATION-STATUS.md), [Phase C report](docs/PHASE-C-FUNCTIONALITY-REPORT.md), [security and privacy](docs/SECURITY-AND-PRIVACY.md), [backup and recovery](docs/BACKUP-AND-RECOVERY.md), and [production deployment](docs/PRODUCTION-DEPLOYMENT-GUIDE.md).
 
 ## Project Objectives
 
@@ -24,7 +24,7 @@ Phase C operational notes: [functionality report](docs/PHASE-C-FUNCTIONALITY-REP
 - Deliver a professional and responsive user experience.
 - Operate without paid AI API dependencies.
 
-## Planned Features
+## Implemented product areas
 
 ### 1. User Authentication & Management
 
