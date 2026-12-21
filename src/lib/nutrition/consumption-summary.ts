@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { Prisma } from "@/generated/prisma/client";
 import { calculationVersion } from "@/lib/health/calculations";
 import { database } from "@/lib/db";
 import { summarizeSnapshots } from "@/lib/food/diary-values";
@@ -7,9 +8,9 @@ import { summarizeSnapshots } from "@/lib/food/diary-values";
 const dayStart = (value: Date) => new Date(Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate()));
 
 /** Rebuilds the persisted, non-clinical intake summary from immutable diary snapshots. */
-export async function rebuildDailyNutritionSummary(userId: string, date: Date) {
+export async function rebuildDailyNutritionSummary(userId: string, date: Date, client: Pick<Prisma.TransactionClient, "foodLog" | "nutritionTarget" | "dailyNutritionSummary"> = database()) {
   const day = dayStart(date);
-  const prisma = database();
+  const prisma = client;
   const [log, target] = await Promise.all([
     prisma.foodLog.findUnique({ where: { userId_date: { userId, date: day } }, select: { items: { select: { nutrientSnapshot: true } } } }),
     prisma.nutritionTarget.findFirst({
