@@ -42,4 +42,4 @@ Never use `healthtrack_db` as a Prisma shadow or E2E target. Preserve `prisma/mi
 
 The old port-3307 instance is preserved for rollback. Do not stop, disable, uninstall, delete its data or alter unrelated XAMPP projects until authorized live comparison, verified SQL restore and port-3306-only checks are complete. The old instance’s original configuration/data path and historical backups remain valuable.
 
-See [DATABASE-CLEANUP-PLAN.md](DATABASE-CLEANUP-PLAN.md) for an inventory and exact schema dependencies. This document authorizes no cleanup, service action, scheduler, commit or deployment.
+Keep all existing schemas and the legacy port-3307 service intact unless a separately authorized cleanup decision is made. This document authorizes no cleanup, service action, scheduler, commit or deployment.

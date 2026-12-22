@@ -65,7 +65,7 @@ All active application, migration, worker, and Playwright configuration targets 
 
 - Phase A page and validation pass: 17 protected pages share their outer layout styling. Profile and report inputs share date and optional text validation. The analytics checkpoint's synthetic browser run passed. The new batch still needs full browser verification.
 
-- Phase A continuation is tracked in [PHASE-A-REFACTORING-REPORT.md](PHASE-A-REFACTORING-REPORT.md). The prior browser run passed in 59 seconds. The current refactor narrows analytics projections and shares query date boundaries. Complete the module audit and verify the updated build before beginning any later phase.
+- Historical Phase A refactoring details are not part of the current operational documentation. The current implementation is covered by the final functional report and acceptance checklist.
 
 - Phase A refactor: `src/lib/database-options.mjs` centralizes MariaDB URL validation and adapter options for the app, seed, both import scripts, and Playwright. Each caller keeps its pool options, and Playwright still checks the dedicated test database before connecting. Two unit cases cover encoded credentials, the dedicated port, and invalid URLs. Diet generation and saved nutrition targets now share the food diary's time-zone date formatter instead of keeping separate copies.
 - Phase A remains open for the full source audit and further consolidation. Phase B still needs a reproducible authenticated navigation baseline before optimization, browser verification of loading states, and theme controls. No before-and-after performance measurements were collected for this checkpoint.
@@ -93,9 +93,9 @@ Budgets, food prices, costs, currencies, market sources, price locations, financ
 
 ### Phase B UI checkpoint
 
-- Added persistent light/dark/system theme controls through `next-themes`, shared token refinements, accessible header focus states, and dark-mode-safe dashboard cards. See [PHASE-B-PERFORMANCE-UIUX-REPORT.md](PHASE-B-PERFORMANCE-UIUX-REPORT.md).
+- Added persistent light/dark/system theme controls through `next-themes`, shared token refinements, accessible header focus states, and dark-mode-safe dashboard cards.
 - TypeScript, ESLint, and 25 Vitest tests pass. The production build compiles but its TypeScript worker exits with Windows `spawn EPERM`.
-- Phase B is complete within scope, including the reopened UI/UX defect correction: semantic dark-mode coverage now reaches legacy workspace pages and auth surfaces, profile/content wrappers are fluid, and dashboard chart empty states are corrected. Evidence and root causes are documented in [PHASE-B-PERFORMANCE-UIUX-REPORT.md](PHASE-B-PERFORMANCE-UIUX-REPORT.md).
+- Phase B is complete within scope, including semantic dark-mode coverage across workspace pages and auth surfaces, fluid profile/content wrappers, and corrected dashboard chart empty states.
 - Final verification passed: TypeScript, ESLint, 25 Vitest tests, Prisma validation/status, production build, dependency audit, diff checks, and the final expanded Playwright workflow in 58.8 seconds. Fresh dark Health Profile computed-style and route screenshot evidence is saved under `test-results`.
 
 The dedicated database is verified on port 3307. XAMPP's MariaDB on port 3306 was not modified. Read-only integrity checks and Prisma schema validation pass after migration deployment.

@@ -30,7 +30,7 @@ Date: 2026-12-21. This report records the final audit and verification performed
 | 22 | Dependencies/repository security | Partial | Lockfile retained; `npm audit --audit-level=high` reports zero vulnerabilities. No hosted secret scan or external repository policy review was run. |
 | 23 | Automated tests | Complete for local configured suite | 34/34 Vitest, including one DB integration test; DB integration and all browser mutations are guarded to `healthtrack_e2e_db` on 3306. |
 | 24 | Fresh-build browser acceptance | Complete | Fresh production build followed by 12/12 Playwright tests with explicit E2E opt-in; all used the isolated schema. |
-| 25 | Cleanup inventory | Complete, no cleanup executed | See [DATABASE-CLEANUP-PLAN.md](DATABASE-CLEANUP-PLAN.md). No records, schemas, backups or unrelated XAMPP data were deleted. |
+| 25 | Cleanup inventory | Complete, no cleanup executed | No records, schemas, backups or unrelated XAMPP data were deleted. |
 | 26 | Git/release readiness | Partial | `git diff --check` passes. No commit, push, remote change or global Git setting change. Release review remains required. |
 | 27 | Required documentation | Complete | Phase D report, acceptance checklist, privacy, backup, deployment, maintenance, cleanup plan, implementation status and README updated. |
 | 28 | Quality gates | Complete for local gates | Lint, TypeScript, schema validation, build, Vitest, Playwright, dependency audit and diff checks pass. Prisma reports six migrations and schema up to date. |

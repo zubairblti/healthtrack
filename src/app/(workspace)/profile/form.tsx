@@ -110,7 +110,7 @@ function ProfileField({ field, value }: { field: Field; value?: string }) {
 
 export function ProfileForm({ initial, activeGoals }: { initial: Record<string, string>; activeGoals: string[] }) {
   const [step, setStep] = useState(0);
-  const [state, action, pending] = useActionState(saveProfileForm, { message: "" });
+  const [state, action, pending] = useActionState(saveProfileForm, { message: "", success: false });
   const last = step === steps.length - 1;
 
   return (
@@ -139,7 +139,9 @@ export function ProfileForm({ initial, activeGoals }: { initial: Record<string, 
           {fields.map((field) => <ProfileField key={field.name} field={field} value={initial[field.name]} />)}
         </fieldset>
       ))}
-      <FormError message={state.message} />
+      {state.success
+        ? <p role="status" className="text-sm text-emerald-800 dark:text-emerald-300">{state.message}</p>
+        : <FormError message={state.message} />}
       <div className="flex flex-wrap justify-between gap-3">
         {step > 0 && <button type="button" onClick={() => setStep(step - 1)} className="px-3 underline underline-offset-4">Back</button>}
         {last

@@ -141,7 +141,27 @@ test("manages a synthetic account, profile and private report", async ({ page, r
     await page.getByRole("button", { name: "Health goals" }).click();
     await page.getByRole("checkbox", { name: "Improve fitness" }).check();
     await page.getByRole("button", { name: "Save health profile" }).click();
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page.getByRole("status")).toHaveText("Health profile saved.");
+    const savedProfile = await prisma.userProfile.findUniqueOrThrow({ where: { userId: user.id } });
+    expect(savedProfile.heightCm?.toString()).toBe("172.72");
+
+    await page.reload();
+    await expect(page.getByLabel("Current weight")).toHaveValue("150");
+    await expect(page.getByLabel("Height (centimeters or whole feet)")).toHaveValue("5");
+    await page.getByRole("button", { name: "Health goals" }).click();
+    await expect(page.getByRole("checkbox", { name: "Improve fitness" })).toBeChecked();
+    await page.getByLabel("Account menu").click();
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(page).toHaveURL(/\/login$/);
+    const profileLogin = page.getByRole("form", { name: "Sign in" });
+    await profileLogin.getByLabel("Email").fill(email);
+    await profileLogin.getByLabel("Password").fill(password);
+    await profileLogin.getByRole("button", { name: "Sign in" }).click();
+    await expect(page.getByRole("heading", { name: "Welcome, Synthetic Account" })).toBeVisible();
+    await page.getByRole("heading", { name: "Body mass index" }).waitFor();
+    await expect(page.getByText(/Resting energy estimate: \d+ kcal\/day/)).toBeVisible();
+    await page.goto("/profile");
+    await expect(page.getByLabel("Current weight")).toHaveValue("150");
 
     const exported = await page.request.get("/api/account/export");
     expect(exported.status()).toBe(200);
@@ -210,7 +230,10 @@ test("manages a synthetic account, profile and private report", async ({ page, r
     await page.getByLabel("Food allergies (one per line)").fill("");
     await page.getByRole("button", { name: "Health goals" }).click();
     await page.getByRole("button", { name: "Save health profile" }).click();
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page.getByRole("status")).toHaveText("Health profile saved.");
+    expect(await prisma.allergy.count({ where: { userId: user.id, name: "Synthetic allergen" } })).toBe(0);
+    await page.reload();
+    await expect(page.getByLabel("Food allergies (one per line)")).toHaveValue("");
     await navigation.getByRole("link", { name: "Diet planner" }).click();
     await page.getByRole("combobox", { name: /^Plan length/ }).selectOption("7");
     await page.getByRole("button", { name: "Generate and save plan" }).click();

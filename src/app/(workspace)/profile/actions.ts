@@ -1,6 +1,5 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
 import { profileInput } from "@/lib/profile/input";
 import { saveProfile } from "@/lib/profile/save";
@@ -19,6 +18,10 @@ export async function saveProfileForm(_previous: { message: string }, form: Form
       : `Check the field ${String(field ?? "value")}. Enter a number or choose one of the available options.` };
   }
 
-  await saveProfile(user.id, parsed.data);
-  redirect("/dashboard");
+  try {
+    await saveProfile(user.id, parsed.data);
+    return { message: "Health profile saved.", success: true };
+  } catch {
+    return { message: "We couldn't save your health profile. Please try again.", success: false };
+  }
 }
